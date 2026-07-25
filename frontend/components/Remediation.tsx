@@ -41,7 +41,7 @@ function ActionCard({ action, approver, onChanged }: {
     <div className="border-b border-line/60 px-3 py-2.5">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <div className="text-xs font-medium text-[#e6e9f0]">
+          <div className="text-xs font-medium text-[#262a34]">
             {action.type.replace(/_/g, " ")}
           </div>
           <div className="mono mt-0.5 text-muted">
@@ -57,12 +57,12 @@ function ActionCard({ action, approver, onChanged }: {
       </div>
 
       <dl className="mono mt-2 space-y-1 text-muted">
-        <div><span className="text-[#8f97a8]">Why: </span>{action.rationale}</div>
-        <div><span className="text-[#8f97a8]">Expected: </span>{action.expected_outcome}</div>
-        <div><span className="text-[#8f97a8]">Rollback: </span>
-          <code className="text-[#9fc0ff]">{action.rollback_strategy}</code>
+        <div><span className="text-[#6b7280]">Why: </span>{action.rationale}</div>
+        <div><span className="text-[#6b7280]">Expected: </span>{action.expected_outcome}</div>
+        <div><span className="text-[#6b7280]">Rollback: </span>
+          <code className="text-[#1d4ed8]">{action.rollback_strategy}</code>
         </div>
-        <div><span className="text-[#8f97a8]">Blast radius: </span>{action.blast_radius}</div>
+        <div><span className="text-[#6b7280]">Blast radius: </span>{action.blast_radius}</div>
       </dl>
 
       {impact && (
@@ -73,7 +73,7 @@ function ActionCard({ action, approver, onChanged }: {
             ~{impact.estimated_downtime_seconds}s disruption ·
             {" "}{Math.round(impact.confidence * 100)}% confidence
           </div>
-          <div className="mt-1 text-[11px] leading-relaxed text-[#c3cad8]">
+          <div className="mt-1 text-[11px] leading-relaxed text-[#454b58]">
             {impact.summary}
           </div>
           <ul className="mono mt-1.5 space-y-0.5 text-muted">
@@ -141,8 +141,8 @@ const EVENT_TONE: Record<string, string> = {
   "action.executed": "text-ok",
   "action.rejected": "text-muted",
   "investigation.completed": "text-accent",
-  "postmortem.generated": "text-[#a97bff]",
-  "runbook.generated": "text-[#a97bff]",
+  "postmortem.generated": "text-[#7c3aed]",
+  "runbook.generated": "text-[#7c3aed]",
 };
 
 export function AuditTrail({ records }: { records: AuditRecord[] }) {
@@ -152,7 +152,7 @@ export function AuditTrail({ records }: { records: AuditRecord[] }) {
       {records.map((record) => (
         <div key={record.id} className="px-3 py-2">
           <div className="mono flex items-center gap-2">
-            <span className={EVENT_TONE[record.event] ?? "text-[#dfe3ec]"}>
+            <span className={EVENT_TONE[record.event] ?? "text-[#262a34]"}>
               {record.event}
             </span>
             <span className="ml-auto text-muted">{timeOf(record.timestamp)}</span>
@@ -168,7 +168,7 @@ export function AuditTrail({ records }: { records: AuditRecord[] }) {
             </div>
           )}
           {record.result && (
-            <div className="mono mt-0.5 line-clamp-2 text-[#c3cad8]">
+            <div className="mono mt-0.5 line-clamp-2 text-[#454b58]">
               {record.result}
             </div>
           )}

@@ -35,7 +35,7 @@ export function HypothesisList({ hypotheses, evidence }: {
                                    py-0.5 text-muted">
                     H{i + 1}
                   </span>
-                  <span className="text-xs font-medium leading-snug text-[#e6e9f0]">
+                  <span className="text-xs font-medium leading-snug text-[#262a34]">
                     {h.title}
                   </span>
                 </div>
@@ -50,7 +50,7 @@ export function HypothesisList({ hypotheses, evidence }: {
 
             {expanded && (
               <div className="mt-2 space-y-2 animate-fade-up">
-                <p className="text-xs leading-relaxed text-[#c3cad8]">{h.reasoning}</p>
+                <p className="text-xs leading-relaxed text-[#454b58]">{h.reasoning}</p>
 
                 {h.contradicting_evidence && (
                   <p className="rounded-lg border border-warn/30 bg-warn/5 px-2.5
@@ -73,7 +73,7 @@ export function HypothesisList({ hypotheses, evidence }: {
                             {e && <span className="text-muted">{e.kind}</span>}
                           </div>
                           {e && (
-                            <div className="mt-0.5 text-[11px] text-[#c3cad8]">
+                            <div className="mt-0.5 text-[11px] text-[#454b58]">
                               {e.title}
                             </div>
                           )}
@@ -108,7 +108,7 @@ export function HypothesisList({ hypotheses, evidence }: {
 const CATEGORY_TONE: Record<string, string> = {
   deployment: "bg-accent",
   k8s_event: "bg-warn",
-  metric: "bg-[#a97bff]",
+  metric: "bg-[#7c3aed]",
   log: "bg-crit",
   impact: "bg-crit",
 };
@@ -131,7 +131,7 @@ export function Timeline({ events }: { events: TimelineEvent[] }) {
           </div>
           <div className="min-w-0 flex-1 pb-1">
             <div className="flex items-center gap-2">
-              <span className="text-xs font-medium leading-snug text-[#e6e9f0]">
+              <span className="text-xs font-medium leading-snug text-[#262a34]">
                 {event.title}
               </span>
               {event.severity === "critical" && (
@@ -167,7 +167,7 @@ export function EvidenceList({ evidence }: { evidence: Evidence[] }) {
         {kinds.map((k) => (
           <button key={k} onClick={() => setKind(k)}
             className={`mono rounded px-1.5 py-0.5 transition
-              ${kind === k ? "bg-accent/15 text-accent" : "text-muted hover:text-[#dfe3ec]"}`}>
+              ${kind === k ? "bg-accent/15 text-accent" : "text-muted hover:text-[#262a34]"}`}>
             {k}
           </button>
         ))}
@@ -180,7 +180,7 @@ export function EvidenceList({ evidence }: { evidence: Evidence[] }) {
               <SeverityChip severity={e.severity} />
               <span className="ml-auto text-muted">{timeOf(e.timestamp)}</span>
             </div>
-            <div className="mt-1 text-xs font-medium leading-snug text-[#e6e9f0]">
+            <div className="mt-1 text-xs font-medium leading-snug text-[#262a34]">
               {e.title}
             </div>
             <div className="mono mt-1 leading-relaxed text-muted">{e.summary}</div>
@@ -214,7 +214,7 @@ export function DependencyGraphView({ graph, onSelect }: {
   const tone = (health: string) =>
     health === "down" ? "border-crit bg-crit/10 text-crit"
       : health === "degraded" ? "border-warn/60 bg-warn/10 text-warn"
-      : "border-line bg-raised text-[#c3cad8]";
+      : "border-line bg-raised text-[#454b58]";
 
   return (
     <div className="p-3">

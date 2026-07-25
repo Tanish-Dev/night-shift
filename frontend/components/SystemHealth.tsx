@@ -3,7 +3,7 @@
 import type { HealthOverview, ServiceHealth } from "@/lib/types";
 import { Bar, Empty, HEALTH_STYLE, Panel } from "./ui";
 
-function StatTile({ label, value, hint, tone = "text-white" }: {
+function StatTile({ label, value, hint, tone = "text-[#0d0e12]" }: {
   label: string; value: string | number; hint?: string; tone?: string;
 }) {
   return (
@@ -37,7 +37,7 @@ function ServiceRow({ service, active, onSelect }: {
           <span className={`chip ${HEALTH_STYLE[service.status] ?? HEALTH_STYLE.healthy}`}>
             {service.status}
           </span>
-          <span className="truncate text-xs font-medium text-[#e6e9f0]">
+          <span className="truncate text-xs font-medium text-[#262a34]">
             {service.name}
           </span>
         </div>
@@ -96,7 +96,7 @@ export function SystemHealth({ health, selected, onSelect }: {
               hint={`${health.nodes} nodes`} />
             <StatTile
               label="Cluster memory" value={`${health.cluster_memory_percent}%`}
-              tone={health.cluster_memory_percent > 80 ? "text-warn" : "text-white"}
+              tone={health.cluster_memory_percent > 80 ? "text-warn" : "text-[#0d0e12]"}
               hint={`${health.total_deployments} deployments`} />
           </div>
 

@@ -38,7 +38,7 @@ export function IncidentFeed({
                     {relative(incident.started_at)}
                   </span>
                 </div>
-                <div className="mt-1.5 text-xs font-medium leading-snug text-[#e6e9f0]">
+                <div className="mt-1.5 text-xs font-medium leading-snug text-[#262a34]">
                   {incident.title}
                 </div>
                 <div className="mono mt-1 line-clamp-2 text-muted">

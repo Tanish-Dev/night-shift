@@ -138,6 +138,38 @@ not just a UI suggestion.
 
 ---
 
+## 6b. Docker & CNCF — what's actually running
+
+**Docker has two separate jobs here, don't mix them up:**
+
+1. **`docker compose up`** — runs the whole app as 9 containers: our backend
+   (FastAPI), our frontend (Next.js), Postgres (stores the audit trail),
+   Redis, and the 4-piece monitoring stack (Prometheus/Loki/Tempo/Grafana)
+   plus an OpenTelemetry collector. One command, everything talks to
+   everything else automatically.
+2. **`kind`** ("Kubernetes IN Docker") — a *separate, optional* use of Docker
+   that creates a real, throwaway Kubernetes cluster for the "connect to a
+   real cluster" demo path (`scripts/setup-cluster.sh`). This has nothing to
+   do with the compose stack above — it's the thing being *investigated*,
+   not the thing running the copilot.
+
+**CNCF projects — the exact ones, so you don't overclaim if asked:**
+
+| Tool | Actually CNCF? | Where |
+|---|---|---|
+| Kubernetes | Yes — Graduated | the cluster being monitored |
+| Prometheus | Yes — Graduated | metrics collection |
+| OpenTelemetry | Yes — Incubating | trace/metric ingestion |
+| Loki, Tempo, Grafana | **No** — Grafana Labs projects | logs, traces, dashboards |
+| Postgres, Redis | **No** | storage, cache |
+
+The hackathon only required one CNCF project; this has three real ones. If a
+judge asks "is Grafana/Loki CNCF?", the honest answer is no — they're
+Grafana Labs projects that are simply industry-standard pairings with the
+CNCF tools, and it's fine to say that plainly.
+
+---
+
 ## 7. Round 1 cheat sheet (next 30 minutes — nothing needs to run)
 
 You don't need to demo anything live for this round. Just explain clearly:

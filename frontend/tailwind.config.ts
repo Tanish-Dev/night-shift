@@ -5,15 +5,15 @@ export default {
   theme: {
     extend: {
       colors: {
-        base: "#08090c",
-        surface: "#0e1015",
-        raised: "#14171e",
-        line: "#20242e",
-        muted: "#9aa2b5",
-        accent: "#5b8cff",
-        ok: "#2fbf71",
-        warn: "#e5a03c",
-        crit: "#f2555a",
+        base: "#f5f6f8",
+        surface: "#ffffff",
+        raised: "#f0f1f5",
+        line: "#e2e4ea",
+        muted: "#667085",
+        accent: "#2563eb",
+        ok: "#059669",
+        warn: "#b45309",
+        crit: "#dc2626",
       },
       fontFamily: {
         sans: ["var(--font-sans)", "system-ui", "sans-serif"],

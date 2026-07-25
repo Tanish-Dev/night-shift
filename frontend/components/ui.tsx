@@ -74,7 +74,7 @@ export function Empty({ children }: { children: ReactNode }) {
 
 export function Bar({ value, tone = "bg-accent" }: { value: number; tone?: string }) {
   return (
-    <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#1b1f28]">
+    <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#eef0f4]">
       <div
         className={`h-full rounded-full transition-all duration-500 ${tone}`}
         style={{ width: `${Math.max(2, Math.min(100, value))}%` }}
@@ -89,10 +89,10 @@ export function ConfidenceBar({ value }: { value: number }) {
   const tone = pct >= 70 ? "bg-crit" : pct >= 45 ? "bg-warn" : "bg-accent";
   return (
     <div className="flex items-center gap-2">
-      <div className="h-1.5 w-24 overflow-hidden rounded-full bg-[#1b1f28]">
+      <div className="h-1.5 w-24 overflow-hidden rounded-full bg-[#eef0f4]">
         <div className={`h-full rounded-full ${tone}`} style={{ width: `${pct}%` }} />
       </div>
-      <span className="mono tabular-nums text-[#dfe3ec]">{pct}%</span>
+      <span className="mono tabular-nums text-[#262a34]">{pct}%</span>
     </div>
   );
 }
@@ -125,10 +125,10 @@ export function Markdown({ text }: { text: string }) {
     s
       .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
       .replace(/`([^`]+)`/g,
-        '<code class="rounded bg-[#1b1f28] px-1 py-0.5 font-mono text-[11px] ' +
-        'text-[#9fc0ff]">$1</code>')
+        '<code class="rounded bg-[#eef0f4] px-1 py-0.5 font-mono text-[11px] ' +
+        'text-[#1d4ed8]">$1</code>')
       .replace(/\*\*([^*]+)\*\*/g,
-        '<strong class="font-semibold text-white">$1</strong>')
+        '<strong class="font-semibold text-[#0d0e12]">$1</strong>')
       .replace(/(?<!\*)\*([^*]+)\*(?!\*)/g, '<em class="italic">$1</em>')
       .replace(/\[(ev_[a-z0-9]+)\]/g,
         '<span class="rounded bg-accent/10 px-1 font-mono text-[10px] ' +
@@ -157,7 +157,7 @@ export function Markdown({ text }: { text: string }) {
           <tbody>{body.map((r, i) => (
             <tr key={i} className="border-b border-line/50">
               {r.map((c, j) => (
-                <td key={j} className="px-2 py-1.5 align-top text-[#c3cad8]"
+                <td key={j} className="px-2 py-1.5 align-top text-[#454b58]"
                     dangerouslySetInnerHTML={{ __html: inline(c) }} />
               ))}
             </tr>
@@ -177,27 +177,27 @@ export function Markdown({ text }: { text: string }) {
       const size = level <= 1 ? "text-base" : level === 2 ? "text-sm" : "text-xs";
       blocks.push(
         <h3 key={i}
-            className={`${size} mt-4 mb-1.5 font-semibold text-white`}
+            className={`${size} mt-4 mb-1.5 font-semibold text-[#0d0e12]`}
             dangerouslySetInnerHTML={{ __html: inline(line.replace(/^#+\s*/, "")) }} />);
     } else if (/^[-*]\s/.test(line.trim())) {
       blocks.push(
         <div key={i} className="flex gap-2 py-0.5 text-xs leading-relaxed">
           <span className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-muted" />
-          <span className="text-[#c3cad8]"
+          <span className="text-[#454b58]"
                 dangerouslySetInnerHTML={{ __html: inline(line.replace(/^\s*[-*]\s/, "")) }} />
         </div>);
     } else if (/^\d+\.\s/.test(line.trim())) {
       blocks.push(
         <div key={i} className="flex gap-2 py-0.5 text-xs leading-relaxed">
           <span className="mono shrink-0 text-muted">{line.match(/^\s*(\d+)\./)![1]}.</span>
-          <span className="text-[#c3cad8]"
+          <span className="text-[#454b58]"
                 dangerouslySetInnerHTML={{ __html: inline(line.replace(/^\s*\d+\.\s/, "")) }} />
         </div>);
     } else if (line.trim() === "---") {
       blocks.push(<hr key={i} className="my-3 border-line" />);
     } else if (line.trim()) {
       blocks.push(
-        <p key={i} className="py-1 text-xs leading-relaxed text-[#c3cad8]"
+        <p key={i} className="py-1 text-xs leading-relaxed text-[#454b58]"
            dangerouslySetInnerHTML={{ __html: inline(line) }} />);
     }
   });

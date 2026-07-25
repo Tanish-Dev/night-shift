@@ -24,7 +24,7 @@ export function TopBar({
           ⎈
         </div>
         <div>
-          <div className="text-[13px] font-semibold leading-none text-white">
+          <div className="text-[13px] font-semibold leading-none text-[#0d0e12]">
             SRE Copilot
           </div>
           <div className="mono mt-0.5 leading-none text-muted">
@@ -66,8 +66,8 @@ export function TopBar({
           disabled={switching}
           onChange={(e) => onScenarioChange(e.target.value)}
           className="mono rounded-lg border border-line bg-raised px-2 py-1.5
-                     text-[#dfe3ec] outline-none transition
-                     hover:border-[#333a49] focus:border-accent/50
+                     text-[#262a34] outline-none transition
+                     hover:border-[#cdd1db] focus:border-accent/50
                      disabled:opacity-40"
         >
           {scenarios.map((s) => (

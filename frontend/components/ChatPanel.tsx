@@ -36,11 +36,11 @@ function AgentTrace({ steps, running }: { steps: AgentStep[]; running: boolean }
         return (
           <div key={node} className="flex items-start gap-2 py-[3px]">
             <span className={`mt-[5px] h-1.5 w-1.5 shrink-0 rounded-full
-              ${step ? "bg-ok" : isCurrent ? "bg-accent animate-pulse2" : "bg-[#2a303c]"}`} />
+              ${step ? "bg-ok" : isCurrent ? "bg-accent animate-pulse2" : "bg-[#d7dbe3]"}`} />
             <div className="min-w-0 flex-1">
               <div className="flex items-baseline gap-2">
                 <span className={`text-[11px] font-medium
-                  ${step ? "text-[#dfe3ec]" : isCurrent ? "text-accent" : "text-muted"}`}>
+                  ${step ? "text-[#262a34]" : isCurrent ? "text-accent" : "text-muted"}`}>
                   {NODE_LABEL[node] ?? node}
                 </span>
                 {step && (
@@ -105,7 +105,7 @@ export function ChatPanel({
                           tracking-wide transition
                           ${level === l
                             ? "bg-accent/15 text-accent"
-                            : "text-muted hover:text-[#dfe3ec]"}`}>
+                            : "text-muted hover:text-[#262a34]"}`}>
               {l.slice(0, 4)}
             </button>
           ))}
@@ -117,7 +117,7 @@ export function ChatPanel({
           {turns.length === 0 && !running && (
             <div className="flex h-full flex-col items-center justify-center gap-4 px-6">
               <div className="text-center">
-                <div className="text-sm font-medium text-[#e6e9f0]">
+                <div className="text-sm font-medium text-[#262a34]">
                   Ask anything about the cluster
                 </div>
                 <p className="mt-1 max-w-sm text-xs leading-relaxed text-muted">
@@ -138,7 +138,7 @@ export function ChatPanel({
             turn.role === "user" ? (
               <div key={i} className="flex justify-end animate-fade-up">
                 <div className="max-w-[85%] rounded-xl rounded-br-sm bg-accent/15
-                                px-3 py-2 text-xs leading-relaxed text-[#dfe6ff]">
+                                px-3 py-2 text-xs leading-relaxed text-[#1e40af]">
                   {turn.content}
                 </div>
               </div>
@@ -186,7 +186,7 @@ export function ChatPanel({
                 if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); submit(); }
               }}
               className="min-h-0 flex-1 resize-none rounded-lg border border-line
-                         bg-base px-3 py-2 text-xs leading-relaxed text-[#e6e9f0]
+                         bg-base px-3 py-2 text-xs leading-relaxed text-[#262a34]
                          outline-none transition placeholder:text-muted/70
                          focus:border-accent/50 disabled:opacity-50"
             />

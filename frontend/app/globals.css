@@ -2,11 +2,11 @@
 @tailwind components;
 @tailwind utilities;
 
-:root { color-scheme: dark; }
+:root { color-scheme: light; }
 
 @layer base {
   html, body {
-    @apply bg-base text-[#eceef3] antialiased;
+    @apply bg-base text-[#16181f] antialiased;
     font-weight: 400;
     letter-spacing: -0.04em;
     line-height: 1.55;
@@ -27,8 +27,8 @@
 
 ::-webkit-scrollbar { width: 9px; height: 9px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: #232833; border-radius: 6px; }
-::-webkit-scrollbar-thumb:hover { background: #2f3543; }
+::-webkit-scrollbar-thumb { background: #d7dbe3; border-radius: 6px; }
+::-webkit-scrollbar-thumb:hover { background: #c3c8d4; }
 
 @layer components {
   .panel {
@@ -38,7 +38,7 @@
     @apply flex items-center justify-between gap-3 border-b border-line px-4 py-2.5;
   }
   .panel-title {
-    @apply text-[11px] uppercase tracking-[0.14em] text-[#a6adbd];
+    @apply text-[11px] uppercase tracking-[0.14em] text-[#667085];
     font-weight: 500;
   }
   .chip {
@@ -47,15 +47,15 @@
   }
   .btn {
     @apply inline-flex items-center justify-center gap-1.5 rounded-lg border
-           border-line bg-raised px-3 py-1.5 text-xs font-medium text-[#e6e9f0]
-           transition hover:border-[#3a4150] hover:bg-[#1b1f28]
+           border-line bg-raised px-3 py-1.5 text-xs font-medium text-[#262a34]
+           transition hover:border-[#cdd1db] hover:bg-[#e7e9ee]
            disabled:cursor-not-allowed disabled:opacity-40;
   }
   .btn-primary {
-    @apply border-transparent bg-accent text-white hover:bg-[#4a7bf0];
+    @apply border-transparent bg-accent text-white hover:bg-[#1d4ed8];
   }
   .btn-danger {
-    @apply border-[#4a2226] bg-[#25161a] text-[#ff9da1] hover:bg-[#2e1a1f];
+    @apply border-[#f3c2c4] bg-[#fdecec] text-[#b3261e] hover:bg-[#fbdcdc];
   }
   .mono {
     @apply font-mono text-[11px] leading-relaxed tracking-normal;
