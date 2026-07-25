@@ -3,13 +3,28 @@
 from __future__ import annotations
 
 from functools import lru_cache
+from pathlib import Path
 from typing import Literal
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+# `.env` is documented (README, .env.example) as living at the repo root, but
+# local dev runs uvicorn from `backend/` — pydantic-settings resolves a
+# relative env_file against the process's CWD, not this file's location, so
+# that combination silently loaded no .env at all and fell back to every
+# default (LLM_PROVIDER=heuristic) with no error. Resolve both candidates by
+# absolute path instead: repo-root `.env` first, then `backend/.env` if
+# present, which lets it override the root one.
+_BACKEND_DIR = Path(__file__).resolve().parents[2]
+_REPO_ROOT = _BACKEND_DIR.parent
+
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+    model_config = SettingsConfigDict(
+        env_file=(_REPO_ROOT / ".env", _BACKEND_DIR / ".env"),
+        env_file_encoding="utf-8",
+        extra="ignore",
+    )
 
     app_name: str = "SRE Copilot"
     environment: str = "development"
