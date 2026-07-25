@@ -197,18 +197,18 @@ class PrometheusMetricsCollector(MetricsCollector):
     # Label is service_name not app; names follow OTel HTTP semconv.
     OTEL_QUERIES = {
         "http_request_error_rate":
-            'sum by (service_name) (rate(http_server_request_duration_seconds_count{http_response_status_code=~"5.."}[2m]))'
-            ' / clamp_min(sum by (service_name) (rate(http_server_request_duration_seconds_count[2m])), 0.001)',
+            'sum by (job) (rate(http_server_request_duration_seconds_count{http_response_status_code=~"5.."}[2m]))'
+            ' / clamp_min(sum by (job) (rate(http_server_request_duration_seconds_count[2m])), 0.001)',
         "http_request_duration_p95_ms":
-            'histogram_quantile(0.95, sum by (service_name, le)'
+            'histogram_quantile(0.95, sum by (job, le)'
             ' (rate(http_server_request_duration_seconds_bucket[2m]))) * 1000',
         "http_requests_per_second":
-            'sum by (service_name) (rate(http_server_request_duration_seconds_count[2m]))',
+            'sum by (job) (rate(http_server_request_duration_seconds_count[2m]))',
         "rpc_request_error_rate":
-            'sum by (service_name) (rate(rpc_server_duration_milliseconds_count{rpc_grpc_status_code!="0"}[2m]))'
-            ' / clamp_min(sum by (service_name) (rate(rpc_server_duration_milliseconds_count[2m])), 0.001)',
+            'sum by (job) (rate(rpc_server_duration_milliseconds_count{rpc_grpc_status_code!="0"}[2m]))'
+            ' / clamp_min(sum by (job) (rate(rpc_server_duration_milliseconds_count[2m])), 0.001)',
         "rpc_request_duration_p95_ms":
-            'histogram_quantile(0.95, sum by (service_name, le)'
+            'histogram_quantile(0.95, sum by (job, le)'
             ' (rate(rpc_server_duration_milliseconds_bucket[2m]))) * 1000',
     }
 
@@ -230,7 +230,7 @@ class PrometheusMetricsCollector(MetricsCollector):
         # Try k8s kubelet queries first; fall back to OTel semconv if empty.
         out = await self._run_queries(self.K8S_QUERIES, start, end, service, "app")
         if not out:
-            out = await self._run_queries(self.OTEL_QUERIES, start, end, service, "service_name")
+            out = await self._run_queries(self.OTEL_QUERIES, start, end, service, "job")
         if not out:
             raise RuntimeError("prometheus returned no series")
         return out
@@ -241,7 +241,7 @@ class PrometheusMetricsCollector(MetricsCollector):
         async with httpx.AsyncClient(timeout=15) as client:
             for name, expr in queries.items():
                 if service:
-                    expr = f'{expr} and on({label_key}) ({{{label_key}="{service}"}})'
+                    expr = f'{expr} and on({label_key}) ({{{label_key}=~".*{service}.*"}})'
                 try:
                     r = await client.get(
                         f"{self.base_url}/api/v1/query_range",
@@ -282,7 +282,10 @@ class LokiLogsCollector(LogsCollector):
                     window: timedelta = timedelta(minutes=60)) -> list[LogEntry]:
         end = utcnow()
         start = end - window
-        selector = f'{{app="{service}"}}' if service else '{namespace=~".+"}'
+        # We use regex matching on service_name (OTel) and fallback to app (K8s).
+        # Loki LogQL doesn't easily support OR across label keys in the stream selector,
+        # so we rely on the backend pipeline to map app -> service_name if needed.
+        selector = f'{{service_name=~".*{service}.*"}}' if service else '{service_name=~".+"}'
         if level in ("error", "warn"):
             selector += ' |~ "(?i)(error|fatal|panic|exception)"' if level == "error" \
                 else ' |~ "(?i)(warn|error|fatal)"'

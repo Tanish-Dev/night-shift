@@ -1,20 +1,3 @@
-# Demo script — 5 minutes
-
-## Before you start
-
-```bash
-docker compose up -d --build          # or the local dev commands in the README
-open http://localhost:3000
-```
-
-Confirm the header shows the scenario **"checkout OOMKilled after v3.2.0
-rollout"** and a red *incident in progress* dot. If you have an LLM key in
-`.env`, the header badge reads `openai`/`gemini` instead of `heuristic`.
-
-Have a second terminal ready with `./scripts/demo.sh` in case you want to show
-the API surface.
-
----
 
 ## The narrative
 

@@ -50,7 +50,7 @@ class Settings(BaseSettings):
     # live  -> only real backends
     # simulated -> always use the deterministic incident simulator
     data_source_mode: Literal["auto", "live", "simulated"] = "auto"
-    simulated_scenario: str = "checkout-oom"
+    simulated_scenario: str = "healthy"
 
     # --- LLM ------------------------------------------------------------
     llm_provider: Literal["openai", "gemini", "heuristic"] = "heuristic"
