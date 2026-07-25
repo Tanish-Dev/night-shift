@@ -1,0 +1,16 @@
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: sre-copilot
+nodes:
+  - role: control-plane
+    kubeadmConfigPatches:
+      - |
+        kind: InitConfiguration
+        nodeRegistration:
+          kubeletExtraArgs:
+            node-labels: "ingress-ready=true"
+    extraPortMappings:
+      - { containerPort: 30090, hostPort: 30090, protocol: TCP }  # prometheus
+      - { containerPort: 30300, hostPort: 30300, protocol: TCP }  # grafana
+  - role: worker
+  - role: worker

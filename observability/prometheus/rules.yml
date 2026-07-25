@@ -1,0 +1,37 @@
+groups:
+  - name: sre-copilot-slo
+    interval: 30s
+    rules:
+      - alert: HighErrorRate
+        expr: |
+          sum by (app) (rate(http_requests_total{status=~"5.."}[2m]))
+            / clamp_min(sum by (app) (rate(http_requests_total[2m])), 0.001) > 0.05
+        for: 2m
+        labels: { severity: critical }
+        annotations:
+          summary: "{{ $labels.app }} error rate above 5% SLO"
+
+      - alert: PodMemoryNearLimit
+        expr: |
+          container_memory_working_set_bytes{container!=""}
+            / on(pod, container) kube_pod_container_resource_limits{resource="memory"} > 0.85
+        for: 3m
+        labels: { severity: warning }
+        annotations:
+          summary: "{{ $labels.pod }} is within 15% of its memory limit"
+
+      - alert: PodCrashLooping
+        expr: rate(kube_pod_container_status_restarts_total[10m]) * 600 > 3
+        for: 2m
+        labels: { severity: critical }
+        annotations:
+          summary: "{{ $labels.pod }} is restarting repeatedly"
+
+      - alert: LatencyP95Degraded
+        expr: |
+          histogram_quantile(0.95,
+            sum by (app, le) (rate(http_request_duration_seconds_bucket[2m]))) > 1
+        for: 3m
+        labels: { severity: warning }
+        annotations:
+          summary: "{{ $labels.app }} p95 latency above 1s"

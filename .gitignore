@@ -1,0 +1,17 @@
+# python
+__pycache__/
+*.py[cod]
+.venv/
+*.db
+
+# node
+node_modules/
+.next/
+out/
+
+# env
+.env
+.env.local
+
+# os
+.DS_Store

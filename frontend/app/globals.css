@@ -1,0 +1,43 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { color-scheme: dark; }
+
+html, body {
+  @apply bg-base text-[#e6e9f0] antialiased;
+}
+
+::-webkit-scrollbar { width: 9px; height: 9px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #232833; border-radius: 6px; }
+::-webkit-scrollbar-thumb:hover { background: #2f3543; }
+
+@layer components {
+  .panel {
+    @apply rounded-xl border border-line bg-surface;
+  }
+  .panel-header {
+    @apply flex items-center justify-between gap-3 border-b border-line px-4 py-2.5;
+  }
+  .panel-title {
+    @apply text-[11px] font-semibold uppercase tracking-[0.14em] text-muted;
+  }
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-md border px-1.5 py-0.5
+           text-[10px] font-medium uppercase tracking-wide;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-lg border
+           border-line bg-raised px-3 py-1.5 text-xs font-medium text-[#dfe3ec]
+           transition hover:border-[#333a49] hover:bg-[#1b1f28]
+           disabled:cursor-not-allowed disabled:opacity-40;
+  }
+  .btn-primary {
+    @apply border-transparent bg-accent text-white hover:bg-[#4a7bf0];
+  }
+  .btn-danger {
+    @apply border-[#4a2226] bg-[#25161a] text-[#ff8b8f] hover:bg-[#2e1a1f];
+  }
+  .mono { @apply font-mono text-[11px] leading-relaxed; }
+}

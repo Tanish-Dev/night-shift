@@ -1,0 +1,16 @@
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+pydantic==2.10.4
+pydantic-settings==2.7.0
+httpx==0.28.1
+sqlalchemy==2.0.36
+psycopg[binary]==3.2.3
+redis==5.2.1
+langgraph==0.2.60
+langchain-core==0.3.28
+python-multipart==0.0.20
+kubernetes==31.0.0
+openai==1.59.3
+google-genai==0.3.0
+jinja2==3.1.5
+structlog==24.4.0

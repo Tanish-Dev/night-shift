@@ -1,0 +1,126 @@
+name: sre-copilot
+
+services:
+  # ---------------------------------------------------------------- app
+  backend:
+    build: ./backend
+    container_name: sre-backend
+    ports: ["8000:8000"]
+    environment:
+      DATABASE_URL: postgresql+psycopg://sre:sre@postgres:5432/srecopilot
+      REDIS_URL: redis://redis:6379/0
+      PROMETHEUS_URL: http://prometheus:9090
+      LOKI_URL: http://loki:3100
+      TEMPO_URL: http://tempo:3200
+      GRAFANA_URL: http://grafana:3000
+      CORS_ORIGINS: http://localhost:3000
+      DATA_SOURCE_MODE: ${DATA_SOURCE_MODE:-auto}
+      SIMULATED_SCENARIO: ${SIMULATED_SCENARIO:-checkout-oom}
+      LLM_PROVIDER: ${LLM_PROVIDER:-heuristic}
+      LLM_MODEL: ${LLM_MODEL:-gpt-4o-mini}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      DRY_RUN_ACTIONS: ${DRY_RUN_ACTIONS:-true}
+      REQUIRE_APPROVAL: "true"
+      KUBE_IN_CLUSTER: "false"
+    volumes:
+      # Read-only kubeconfig so the copilot can observe a local kind cluster.
+      - ${HOME}/.kube:/root/.kube:ro
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_started }
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:8000
+    container_name: sre-frontend
+    ports: ["3000:3000"]
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:8000
+    depends_on: [backend]
+    restart: unless-stopped
+
+  # ------------------------------------------------------------- storage
+  postgres:
+    image: postgres:16-alpine
+    container_name: sre-postgres
+    environment:
+      POSTGRES_USER: sre
+      POSTGRES_PASSWORD: sre
+      POSTGRES_DB: srecopilot
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sre -d srecopilot"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    container_name: sre-redis
+    ports: ["6379:6379"]
+    restart: unless-stopped
+
+  # ------------------------------------------------------- observability
+  prometheus:
+    image: prom/prometheus:v3.1.0
+    container_name: sre-prometheus
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.retention.time=6h
+      - --web.enable-lifecycle
+    ports: ["9090:9090"]
+    volumes:
+      - ./observability/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./observability/prometheus/rules.yml:/etc/prometheus/rules.yml:ro
+    restart: unless-stopped
+
+  loki:
+    image: grafana/loki:3.3.2
+    container_name: sre-loki
+    command: -config.file=/etc/loki/loki.yml
+    ports: ["3100:3100"]
+    volumes:
+      - ./observability/loki/loki.yml:/etc/loki/loki.yml:ro
+    restart: unless-stopped
+
+  tempo:
+    image: grafana/tempo:2.7.0
+    container_name: sre-tempo
+    command: -config.file=/etc/tempo/tempo.yml
+    ports: ["3200:3200", "4317:4317", "4318:4318"]
+    volumes:
+      - ./observability/tempo/tempo.yml:/etc/tempo/tempo.yml:ro
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:11.4.0
+    container_name: sre-grafana
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+    ports: ["3001:3000"]
+    volumes:
+      - ./observability/grafana/provisioning:/etc/grafana/provisioning:ro
+    depends_on: [prometheus, loki, tempo]
+    restart: unless-stopped
+
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.116.1
+    container_name: sre-otel
+    command: ["--config=/etc/otel/config.yml"]
+    ports: ["4319:4317", "8889:8889"]
+    volumes:
+      - ./observability/otel-collector.yml:/etc/otel/config.yml:ro
+    depends_on: [tempo, prometheus]
+    restart: unless-stopped
+
+volumes:
+  pgdata:
