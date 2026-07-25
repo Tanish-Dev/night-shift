@@ -2,7 +2,11 @@
 
 <br />
 
-# ◉ SRE Copilot
+# ◉ NightShift - SRE Copilot
+
+<br />
+
+![NightShift - SRE Copilot mockup](photos/mockup1.png)
 
 ### The 3 AM page, investigated in one pass.
 
