@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import type { HealthOverview, Scenario } from "@/lib/types";
 
 export type View = "overview" | "investigate" | "remediation" | "audit";
@@ -32,7 +33,7 @@ export function TopBar({
   return (
     <header className="flex shrink-0 items-center gap-3 border-b border-line
                        bg-surface px-5 py-3">
-      <div className="flex items-center gap-2.5">
+      <Link href="/" className="flex items-center gap-2.5" aria-label="SRE Copilot home">
         <div className="flex h-8 w-8 items-center justify-center rounded-full
                         bg-gradient-to-br from-brand to-brand-deep text-sm text-ink">
           ⎈
@@ -41,7 +42,7 @@ export function TopBar({
           <div className="text-[13px] font-semibold text-ink">SRE Copilot</div>
           <div className="mono mt-0.5 text-muted">incident war room</div>
         </div>
-      </div>
+      </Link>
 
       <nav className="ml-2 flex items-center gap-0.5 rounded-full bg-raised p-1">
         {NAV.map((n) => (
