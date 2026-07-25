@@ -14,6 +14,9 @@ export default {
         ok: "#059669",
         warn: "#b45309",
         crit: "#dc2626",
+        ink: "#0d0f12",
+        brand: "#3fe36b",
+        "brand-deep": "#17c454",
       },
       fontFamily: {
         sans: ["var(--font-sans)", "system-ui", "sans-serif"],

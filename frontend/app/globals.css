@@ -60,4 +60,18 @@
   .mono {
     @apply font-mono text-[11px] leading-relaxed tracking-normal;
   }
+  .nav-pill {
+    @apply rounded-full px-4 py-2 text-[13px] font-medium text-[#454b58]
+           transition hover:text-ink;
+  }
+  .nav-pill-active {
+    @apply rounded-full bg-ink px-4 py-2 text-[13px] font-medium text-white;
+  }
+  .stat-card {
+    @apply rounded-2xl border border-line bg-surface p-4;
+  }
+  .insight-card {
+    @apply rounded-2xl bg-gradient-to-br from-brand to-brand-deep p-5 text-ink
+           shadow-[0_8px_24px_-8px_rgba(23,196,84,0.55)];
+  }
 }

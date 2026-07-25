@@ -6,7 +6,7 @@ import type {
   AgentStep, AuditRecord, DependencyGraph, ExplanationLevel, HealthOverview,
   Incident, Investigation, RemediationAction, Scenario,
 } from "@/lib/types";
-import { TopBar } from "@/components/TopBar";
+import { TopBar, type View } from "@/components/TopBar";
 import { SystemHealth } from "@/components/SystemHealth";
 import { IncidentFeed } from "@/components/IncidentFeed";
 import { ChatPanel, type Turn } from "@/components/ChatPanel";
@@ -16,6 +16,9 @@ import {
 import { AuditTrail, RemediationPanel } from "@/components/Remediation";
 import { ReportModal } from "@/components/ReportModal";
 import { Panel } from "@/components/ui";
+import {
+  ChartsRow, FooterIncidents, OverviewHeader, StatCards,
+} from "@/components/Overview";
 
 const TABS = ["Hypotheses", "Timeline", "Evidence", "Graph", "Fixes", "Audit"] as const;
 type Tab = (typeof TABS)[number];
@@ -37,6 +40,7 @@ export default function WarRoom() {
   const [running, setRunning] = useState(false);
   const [level, setLevel] = useState<ExplanationLevel>("technical");
 
+  const [view, setView] = useState<View>("overview");
   const [tab, setTab] = useState<Tab>("Hypotheses");
   const [selectedService, setSelectedService] = useState<string | null>(null);
   const [selectedIncident, setSelectedIncident] = useState<string | null>(null);
@@ -73,6 +77,7 @@ export default function WarRoom() {
     setLiveSteps([]);
     setTurns((prev) => [...prev, { role: "user", content: question }]);
     setTab("Hypotheses");
+    setView("investigate");
 
     const finish = (inv: Investigation) => {
       setInvestigation(inv);
@@ -195,87 +200,133 @@ export default function WarRoom() {
   };
 
   return (
-    <main className="flex h-screen flex-col overflow-hidden">
+    <main className="flex h-screen flex-col overflow-hidden bg-base">
       <TopBar health={health} scenarios={scenarios} switching={switching}
-              onScenarioChange={changeScenario} onRefresh={refresh} />
+              onScenarioChange={changeScenario} onRefresh={refresh}
+              view={view} onViewChange={setView} onSearch={ask} />
 
-      <div className="grid min-h-0 flex-1 gap-3 p-3
-                      lg:grid-cols-[380px_minmax(0,1fr)_minmax(0,1.05fr)]">
-        {/* Left rail: system posture only, full height */}
-        <SystemHealth health={health} selected={selectedService}
-                      onSelect={(name) => {
-                        setSelectedService(name);
-                        ask(`Investigate the ${name} service`);
-                      }} />
+      {view === "overview" && (
+        <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-6">
+          <OverviewHeader health={health} scenarios={scenarios} switching={switching}
+                          onScenarioChange={changeScenario} actions={actions} />
 
-        {/* Centre: conversation */}
-        <ChatPanel turns={turns} running={running} level={level}
-                   onLevelChange={setLevel} onAsk={ask} liveSteps={liveSteps} />
-
-        {/* Right: analysis workspace on top, incident feed below */}
-        <div className="grid min-h-0 grid-rows-[minmax(0,1.3fr)_minmax(0,1fr)] gap-3">
-          <Panel
-            title={investigation
-              ? `Analysis — ${investigation.service ?? "cluster"}`
-              : "Analysis"}
-            actions={
-              <div className="flex items-center gap-1.5">
-                {investigation && (
-                  <span className="mono text-muted">
-                    {Math.round(investigation.confidence * 100)}% confidence
-                  </span>
-                )}
-                <button className="btn !py-1 !text-[11px]" onClick={openRunbook}
-                        disabled={!investigation && incidents.length === 0}>
-                  Runbook
-                </button>
-              </div>
-            }
-          >
-            <div className="flex h-full flex-col">
-              <nav className="sticky top-0 z-10 flex shrink-0 gap-0.5 border-b
-                              border-line bg-surface px-2 py-1.5">
-                {TABS.map((t) => (
-                  <button key={t} onClick={() => setTab(t)}
-                    className={`relative rounded-md px-2.5 py-1 text-[11px] font-medium
-                                transition
-                                ${tab === t
-                                  ? "bg-raised text-[#0d0e12]"
-                                  : "text-muted hover:text-[#262a34]"}`}>
-                    {t}
-                    {tabCount[t] > 0 && (
-                      <span className="mono ml-1.5 text-muted">{tabCount[t]}</span>
-                    )}
-                  </button>
-                ))}
-              </nav>
-
-              <div className="min-h-0 flex-1 overflow-y-auto">
-                {tab === "Hypotheses" && (
-                  <HypothesisList hypotheses={investigation?.hypotheses ?? []}
-                                  evidence={evidence} />
-                )}
-                {tab === "Timeline" && <Timeline events={investigation?.timeline ?? []} />}
-                {tab === "Evidence" && <EvidenceList evidence={evidence} />}
-                {tab === "Graph" && (
-                  <DependencyGraphView graph={investigation?.dependency_graph ?? graph}
-                                       onSelect={(s) => ask(`Investigate ${s}`)} />
-                )}
-                {tab === "Fixes" && (
-                  <RemediationPanel actions={displayActions} approver={APPROVER}
-                                    onChanged={refresh} />
-                )}
-                {tab === "Audit" && <AuditTrail records={audit} />}
-              </div>
+          <div className="grid grid-cols-1 gap-4 xl:grid-cols-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 xl:col-span-3">
+              <StatCards health={health} />
             </div>
-          </Panel>
+            <div className="min-h-[420px] xl:row-span-3">
+              <ChatPanel turns={turns} running={running} level={level}
+                         onLevelChange={setLevel} onAsk={ask} liveSteps={liveSteps} />
+            </div>
 
-          <IncidentFeed incidents={incidents} selected={selectedIncident}
-                        busy={running} onSelect={(i) => setSelectedIncident(i.id)}
-                        onInvestigate={investigateIncident}
-                        onPostmortem={openPostmortem} />
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:col-span-3">
+              <ChartsRow health={health} audit={audit} />
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 xl:col-span-3">
+              <FooterIncidents incidents={incidents} onInvestigate={investigateIncident} />
+            </div>
+          </div>
         </div>
-      </div>
+      )}
+
+      {view === "investigate" && (
+        <div className="grid min-h-0 flex-1 gap-3 p-3
+                        lg:grid-cols-[340px_minmax(0,1fr)_minmax(0,1.05fr)]">
+          <SystemHealth health={health} selected={selectedService}
+                        onSelect={(name) => {
+                          setSelectedService(name);
+                          ask(`Investigate the ${name} service`);
+                        }} />
+
+          <ChatPanel turns={turns} running={running} level={level}
+                     onLevelChange={setLevel} onAsk={ask} liveSteps={liveSteps} />
+
+          <div className="grid min-h-0 grid-rows-[minmax(0,1.3fr)_minmax(0,1fr)] gap-3">
+            <Panel
+              title={investigation
+                ? `Analysis — ${investigation.service ?? "cluster"}`
+                : "Analysis"}
+              actions={
+                <div className="flex items-center gap-1.5">
+                  {investigation && (
+                    <span className="mono text-muted">
+                      {Math.round(investigation.confidence * 100)}% confidence
+                    </span>
+                  )}
+                  <button className="btn !py-1 !text-[11px]" onClick={openRunbook}
+                          disabled={!investigation && incidents.length === 0}>
+                    Runbook
+                  </button>
+                </div>
+              }
+            >
+              <div className="flex h-full flex-col">
+                <nav className="sticky top-0 z-10 flex shrink-0 gap-0.5 border-b
+                                border-line bg-surface px-2 py-1.5">
+                  {TABS.map((t) => (
+                    <button key={t} onClick={() => setTab(t)}
+                      className={`relative rounded-md px-2.5 py-1 text-[11px] font-medium
+                                  transition
+                                  ${tab === t
+                                    ? "bg-raised text-[#0d0e12]"
+                                    : "text-muted hover:text-[#262a34]"}`}>
+                      {t}
+                      {tabCount[t] > 0 && (
+                        <span className="mono ml-1.5 text-muted">{tabCount[t]}</span>
+                      )}
+                    </button>
+                  ))}
+                </nav>
+
+                <div className="min-h-0 flex-1 overflow-y-auto">
+                  {tab === "Hypotheses" && (
+                    <HypothesisList hypotheses={investigation?.hypotheses ?? []}
+                                    evidence={evidence} />
+                  )}
+                  {tab === "Timeline" && <Timeline events={investigation?.timeline ?? []} />}
+                  {tab === "Evidence" && <EvidenceList evidence={evidence} />}
+                  {tab === "Graph" && (
+                    <DependencyGraphView graph={investigation?.dependency_graph ?? graph}
+                                         onSelect={(s) => ask(`Investigate ${s}`)} />
+                  )}
+                  {tab === "Fixes" && (
+                    <RemediationPanel actions={displayActions} approver={APPROVER}
+                                      onChanged={refresh} />
+                  )}
+                  {tab === "Audit" && <AuditTrail records={audit} />}
+                </div>
+              </div>
+            </Panel>
+
+            <IncidentFeed incidents={incidents} selected={selectedIncident}
+                          busy={running} onSelect={(i) => setSelectedIncident(i.id)}
+                          onInvestigate={investigateIncident}
+                          onPostmortem={openPostmortem} />
+          </div>
+        </div>
+      )}
+
+      {view === "remediation" && (
+        <div className="min-h-0 flex-1 overflow-y-auto p-4">
+          <Panel title="Remediation"
+                 actions={<span className="mono text-muted">
+                   {displayActions.length} action(s)
+                 </span>}>
+            <RemediationPanel actions={displayActions} approver={APPROVER}
+                              onChanged={refresh} />
+          </Panel>
+        </div>
+      )}
+
+      {view === "audit" && (
+        <div className="min-h-0 flex-1 overflow-y-auto p-4">
+          <Panel title="Audit Trail"
+                 actions={<span className="mono text-muted">{audit.length} events</span>}>
+            <AuditTrail records={audit} />
+          </Panel>
+        </div>
+      )}
 
       {report && (
         <ReportModal {...report} onClose={() => setReport(null)} />

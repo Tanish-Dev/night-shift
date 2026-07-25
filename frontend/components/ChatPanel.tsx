@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import type { AgentStep, ExplanationLevel, Investigation } from "@/lib/types";
-import { Empty, Markdown, Panel, timeOf } from "./ui";
+import { Markdown, timeOf } from "./ui";
 
 export interface Turn {
   role: "user" | "assistant";
@@ -94,25 +94,29 @@ export function ChatPanel({
   };
 
   return (
-    <Panel
-      title="AI Investigation"
-      className="min-h-0"
-      actions={
+    <section className="stat-card flex h-full flex-col overflow-hidden !p-0">
+      <header className="flex shrink-0 items-center justify-between gap-3 border-b
+                         border-line px-4 py-3">
+        <div className="flex items-center gap-2">
+          <span className="flex h-6 w-6 items-center justify-center rounded-full
+                           bg-gradient-to-br from-brand to-brand-deep text-[11px]">✦</span>
+          <h2 className="text-[13px] font-semibold text-ink">AI Assistant</h2>
+        </div>
         <div className="flex items-center gap-1">
           {(["simple", "intermediate", "technical"] as ExplanationLevel[]).map((l) => (
             <button key={l} onClick={() => onLevelChange(l)}
-              className={`rounded-md px-2 py-1 text-[10px] font-medium uppercase
+              className={`rounded-full px-2 py-1 text-[10px] font-medium uppercase
                           tracking-wide transition
                           ${level === l
-                            ? "bg-accent/15 text-accent"
+                            ? "bg-brand/20 text-brand-deep"
                             : "text-muted hover:text-[#262a34]"}`}>
               {l.slice(0, 4)}
             </button>
           ))}
         </div>
-      }
-    >
-      <div className="flex h-full flex-col">
+      </header>
+
+      <div className="flex min-h-0 flex-1 flex-col">
         <div ref={scrollRef} className="min-h-0 flex-1 space-y-3 overflow-y-auto p-3">
           {turns.length === 0 && !running && (
             <div className="flex h-full flex-col items-center justify-center gap-4 px-6">
@@ -136,35 +140,44 @@ export function ChatPanel({
 
           {turns.map((turn, i) =>
             turn.role === "user" ? (
-              <div key={i} className="flex justify-end animate-fade-up">
-                <div className="max-w-[85%] rounded-xl rounded-br-sm bg-accent/15
-                                px-3 py-2 text-xs leading-relaxed text-[#1e40af]">
+              <div key={i} className="flex items-start justify-end gap-2 animate-fade-up">
+                <div className="max-w-[80%] rounded-xl rounded-br-sm bg-ink
+                                px-3 py-2 text-xs leading-relaxed text-white">
                   {turn.content}
                 </div>
+                <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center
+                                 justify-center rounded-full bg-raised text-[11px]">
+                  🙂
+                </span>
               </div>
             ) : (
-              <div key={i} className="animate-fade-up space-y-2">
-                {turn.investigation && (
-                  <AgentTrace steps={turn.investigation.steps} running={false} />
-                )}
-                <div className="rounded-xl rounded-bl-sm border border-line
-                                bg-raised/50 px-3 py-2.5">
-                  <Markdown text={turn.content} />
+              <div key={i} className="flex items-start gap-2 animate-fade-up">
+                <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center
+                                 justify-center rounded-full bg-gradient-to-br
+                                 from-brand to-brand-deep text-[11px]">✦</span>
+                <div className="min-w-0 flex-1 space-y-2">
                   {turn.investigation && (
-                    <div className="mono mt-2 flex flex-wrap items-center gap-2
-                                    border-t border-line pt-2 text-muted">
-                      <span>{timeOf(turn.investigation.created_at)}</span>
-                      <span>·</span>
-                      <span>{turn.investigation.duration_ms}ms</span>
-                      <span>·</span>
-                      <span>{turn.investigation.evidence.length} evidence</span>
-                      <span>·</span>
-                      <span className={turn.investigation.llm_used
-                        ? "text-accent" : "text-muted"}>
-                        {turn.investigation.llm_used ? "llm + rules" : "rule engine"}
-                      </span>
-                    </div>
+                    <AgentTrace steps={turn.investigation.steps} running={false} />
                   )}
+                  <div className="rounded-xl rounded-tl-sm border border-line
+                                  bg-raised/50 px-3 py-2.5">
+                    <Markdown text={turn.content} />
+                    {turn.investigation && (
+                      <div className="mono mt-2 flex flex-wrap items-center gap-2
+                                      border-t border-line pt-2 text-muted">
+                        <span>{timeOf(turn.investigation.created_at)}</span>
+                        <span>·</span>
+                        <span>{turn.investigation.duration_ms}ms</span>
+                        <span>·</span>
+                        <span>{turn.investigation.evidence.length} evidence</span>
+                        <span>·</span>
+                        <span className={turn.investigation.llm_used
+                          ? "text-brand-deep" : "text-muted"}>
+                          {turn.investigation.llm_used ? "llm + rules" : "rule engine"}
+                        </span>
+                      </div>
+                    )}
+                  </div>
                 </div>
               </div>
             ),
@@ -188,11 +201,14 @@ export function ChatPanel({
               className="min-h-0 flex-1 resize-none rounded-lg border border-line
                          bg-base px-3 py-2 text-xs leading-relaxed text-[#262a34]
                          outline-none transition placeholder:text-muted/70
-                         focus:border-accent/50 disabled:opacity-50"
+                         focus:border-brand-deep/50 disabled:opacity-50"
             />
             <button onClick={submit} disabled={running}
-                    className="btn btn-primary self-stretch !px-4">
-              {running ? "…" : "Ask"}
+                    className="flex shrink-0 items-center justify-center rounded-full
+                               bg-ink px-4 text-xs font-medium text-white transition
+                               hover:bg-[#1a1d23] disabled:cursor-not-allowed
+                               disabled:opacity-40">
+              {running ? "…" : "➤"}
             </button>
           </div>
           <p className="mono mt-1.5 text-muted">
@@ -200,6 +216,6 @@ export function ChatPanel({
           </p>
         </div>
       </div>
-    </Panel>
+    </section>
   );
 }
