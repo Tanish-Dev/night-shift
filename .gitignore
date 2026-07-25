@@ -1,18 +1,58 @@
-# python
+# ---------------------------------------------------------------------------
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.bak
+*.key
+*.pem
+*.crt
+secrets/
+
+# ---------------------------------------------------------------------------
+# Python
 __pycache__/
 *.py[cod]
+*.pyo
 .venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
 *.db
+*.sqlite
+*.sqlite3
 
-# node
+# ---------------------------------------------------------------------------
+# Node / Next.js
 node_modules/
 .next/
 out/
+dist/
+coverage/
+*.tsbuildinfo
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
 
-# env
-.env
-.env.local
+# ---------------------------------------------------------------------------
+# Docker / local runtime output
+docker-compose.override.yml
+*.log
 
-# os
+# ---------------------------------------------------------------------------
+# Editors and operating-system files
 .DS_Store
-.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.example.json
+*.swp
+*.swo
