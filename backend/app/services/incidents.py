@@ -29,6 +29,7 @@ INCIDENT_WORTHY = {
     SignalType.OOM_KILLED, SignalType.CRASH_LOOP, SignalType.IMAGE_PULL_ERROR,
     SignalType.ERROR_RATE_SPIKE, SignalType.NODE_PRESSURE,
     SignalType.REPLICA_SHORTFALL, SignalType.LATENCY_SPIKE,
+    SignalType.DEPENDENCY_FAILURE,
 }
 
 TITLES = {
@@ -38,6 +39,7 @@ TITLES = {
     SignalType.ERROR_RATE_SPIKE: "{service} error rate breached SLO",
     SignalType.LATENCY_SPIKE: "{service} latency degraded",
     SignalType.REPLICA_SHORTFALL: "{service} is running below desired replicas",
+    SignalType.DEPENDENCY_FAILURE: "{service} service is unavailable",
     SignalType.NODE_PRESSURE: "Node resource pressure in the cluster",
 }
 
@@ -50,6 +52,7 @@ SEVERITY_RANK = {Severity.CRITICAL: 4, Severity.HIGH: 3, Severity.MEDIUM: 2,
 CAUSALITY_RANK = {
     SignalType.OOM_KILLED: 5,
     SignalType.IMAGE_PULL_ERROR: 5,
+    SignalType.DEPENDENCY_FAILURE: 5,
     SignalType.CRASH_LOOP: 4,
     SignalType.NODE_PRESSURE: 4,
     SignalType.REPLICA_SHORTFALL: 3,
@@ -104,11 +107,14 @@ class IncidentService:
 
         if existing is not None:
             incident = Incident.model_validate(existing.payload)
+            incident.title = TITLES.get(
+                primary.type, "{service} degraded").format(service=service)
             incident.severity = severity
             incident.summary = summary
             incident.signal_types = sorted({s.type for s in signals},
                                            key=lambda t: t.value)
             incident.impacted_pods = impacted
+            existing.title = incident.title
             existing.severity = severity.value
             existing.summary = summary
             existing.payload = incident.model_dump(mode="json")

@@ -67,6 +67,14 @@ class SignalDetector:
                     timestamp=snapshot.collected_at, evidence_ids=ev,
                     detail=f"{pod.name} cannot pull its image "
                            f"({pod.containers[0].image if pod.containers else 'unknown'})."))
+            if pod.status_reason and (
+                    pod.status_reason.startswith("ContainerExited")
+                    or pod.status_reason == "HealthCheckFailed"):
+                signals.append(Signal(
+                    type=SignalType.DEPENDENCY_FAILURE, service=pod.service,
+                    namespace=pod.namespace, severity=Severity.CRITICAL, weight=0.94,
+                    timestamp=snapshot.collected_at, evidence_ids=ev,
+                    detail=f"{pod.name} is unavailable: {pod.status_reason}."))
             if pod.restart_count >= self.RESTART_STORM_THRESHOLD and \
                     pod.status_reason != "CrashLoopBackOff":
                 signals.append(Signal(

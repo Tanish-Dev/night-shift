@@ -7,6 +7,8 @@ falls back to the simulator for that source only.
 from __future__ import annotations
 
 import asyncio
+import math
+import logging
 from datetime import datetime, timedelta, timezone
 
 import httpx
@@ -27,6 +29,8 @@ from ..models.domain import (
     utcnow,
 )
 from .base import ClusterCollector, LogsCollector, MetricsCollector, TracesCollector
+
+log = logging.getLogger(__name__)
 
 
 def _to_dt(value) -> datetime:
@@ -193,23 +197,28 @@ class PrometheusMetricsCollector(MetricsCollector):
             'sum by (app) (rate(http_requests_total[2m]))',
     }
 
-    # OTel semantic convention metrics (OTel SDK instrumented services)
-    # Label is service_name not app; names follow OTel HTTP semconv.
+    # OTel span metrics are generated from the real traces and are consistent
+    # across the many languages used by Astronomy Shop.
     OTEL_QUERIES = {
         "http_request_error_rate":
-            'sum by (job) (rate(http_server_request_duration_seconds_count{http_response_status_code=~"5.."}[2m]))'
-            ' / clamp_min(sum by (job) (rate(http_server_request_duration_seconds_count[2m])), 0.001)',
+            'sum by (service_name) (rate(traces_span_metrics_calls_total'
+            '{status_code="STATUS_CODE_ERROR"}[2m]))'
+            ' / clamp_min(sum by (service_name) '
+            '(rate(traces_span_metrics_calls_total[2m])), 0.001)',
         "http_request_duration_p95_ms":
-            'histogram_quantile(0.95, sum by (job, le)'
-            ' (rate(http_server_request_duration_seconds_bucket[2m]))) * 1000',
+            'histogram_quantile(0.95, sum by (service_name, le)'
+            ' (rate(traces_span_metrics_duration_milliseconds_bucket[2m])))',
         "http_requests_per_second":
-            'sum by (job) (rate(http_server_request_duration_seconds_count[2m]))',
-        "rpc_request_error_rate":
-            'sum by (job) (rate(rpc_server_duration_milliseconds_count{rpc_grpc_status_code!="0"}[2m]))'
-            ' / clamp_min(sum by (job) (rate(rpc_server_duration_milliseconds_count[2m])), 0.001)',
-        "rpc_request_duration_p95_ms":
-            'histogram_quantile(0.95, sum by (job, le)'
-            ' (rate(rpc_server_duration_milliseconds_bucket[2m]))) * 1000',
+            'sum by (service_name) '
+            '(rate(traces_span_metrics_calls_total[2m]))',
+    }
+
+    UNITS = {
+        "container_memory_working_set_mi": "Mi",
+        "container_cpu_usage_millicores": "m",
+        "http_request_error_rate": "ratio",
+        "http_request_duration_p95_ms": "ms",
+        "http_requests_per_second": "rps",
     }
 
     def __init__(self, base_url: str | None = None) -> None:
@@ -230,7 +239,8 @@ class PrometheusMetricsCollector(MetricsCollector):
         # Try k8s kubelet queries first; fall back to OTel semconv if empty.
         out = await self._run_queries(self.K8S_QUERIES, start, end, service, "app")
         if not out:
-            out = await self._run_queries(self.OTEL_QUERIES, start, end, service, "job")
+            out = await self._run_queries(
+                self.OTEL_QUERIES, start, end, service, "service_name")
         if not out:
             raise RuntimeError("prometheus returned no series")
         return out
@@ -247,21 +257,40 @@ class PrometheusMetricsCollector(MetricsCollector):
                         f"{self.base_url}/api/v1/query_range",
                         params={"query": expr, "start": start.timestamp(),
                                 "end": end.timestamp(), "step": "30s"})
+                    r.raise_for_status()
                     payload = r.json()
-                except Exception:
+                    if payload.get("status") != "success":
+                        raise RuntimeError(payload.get("error") or "Prometheus query failed")
+                except Exception as exc:
+                    log.warning("Prometheus query %s failed: %s", name, exc)
                     continue
                 for result in payload.get("data", {}).get("result", []):
                     labels = result.get("metric", {})
-                    svc = labels.get("app") or labels.get("service_name") or service or ""
+                    svc = (labels.get(label_key) or labels.get("app")
+                           or labels.get("service_name") or labels.get("job")
+                           or service or "")
+                    if svc.startswith("opentelemetry-demo/"):
+                        svc = svc.split("/", 1)[1]
                     values = result.get("values", [])
                     if not values:
                         continue
+                    points: list[MetricPoint] = []
+                    for timestamp, value in values:
+                        try:
+                            number = float(value)
+                        except (TypeError, ValueError):
+                            continue
+                        if not math.isfinite(number):
+                            continue
+                        points.append(MetricPoint(
+                            timestamp=datetime.fromtimestamp(
+                                float(timestamp), tz=timezone.utc),
+                            value=number))
+                    if not points:
+                        continue
                     out.append(MetricSeries(
-                        name=name, service=svc, labels=labels,
-                        points=[MetricPoint(
-                            timestamp=datetime.fromtimestamp(float(t), tz=timezone.utc),
-                            value=float(v))
-                            for t, v in values]))
+                        name=name, unit=self.UNITS.get(name, ""),
+                        service=svc, labels=labels, points=points))
         return out
 
 class LokiLogsCollector(LogsCollector):

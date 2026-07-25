@@ -13,7 +13,7 @@ import time
 from datetime import timedelta
 
 from ..collectors.registry import TelemetryGateway
-from ..collectors.topology import TOPOLOGY
+from ..collectors.topology import TOPOLOGY, upstream_chain
 from ..core.config import settings
 from ..models.domain import (
     ActionType,
@@ -87,6 +87,11 @@ class InvestigationNodes:
         elif any(k in q for k in ("restart", "roll back", "rollback", "scale to",
                                   "fix it", "remediate")):
             intent = Intent.ACTION
+        elif any(k in q for k in ("failing", "failure", "failed", "root cause",
+                                  "why is", "why did", "errors", "incident")):
+            # Questions such as "what is the root cause?" are investigations,
+            # not requests to explain a term.
+            intent = Intent.INVESTIGATE
         elif any(k in q for k in ("status", "healthy", "unhealthy", "what's broken",
                                   "whats broken", "overview", "how is the cluster",
                                   "anything wrong", "all good", "broken", "wrong with")):
@@ -122,7 +127,12 @@ class InvestigationNodes:
         out = dict(base)
         try:
             if parsed.get("intent"):
-                out["intent"] = Intent(parsed["intent"])
+                parsed_intent = Intent(parsed["intent"])
+                # Do not let an LLM reinterpret an incident/root-cause question
+                # as a dictionary-style explanation and skip live telemetry.
+                if not (base.get("intent") == Intent.INVESTIGATE
+                        and parsed_intent == Intent.EXPLAIN):
+                    out["intent"] = parsed_intent
         except ValueError:
             pass
         service = parsed.get("service")
@@ -177,7 +187,10 @@ class InvestigationNodes:
         snapshot = state["snapshot"]
         service = state.get("service")
 
-        builder = EvidenceBuilder(service=service, max_items=settings.max_evidence_items)
+        scope = ({service, *upstream_chain(service)} if service else None)
+        builder = EvidenceBuilder(
+            service=service, services=scope,
+            max_items=settings.max_evidence_items)
         builder.from_cluster(snapshot)
         builder.from_metrics(state.get("metrics", []))
         builder.from_logs(state.get("logs", []))
@@ -186,7 +199,8 @@ class InvestigationNodes:
 
         signals = self.detector.detect(snapshot, state.get("metrics", []), evidence)
         if service:
-            signals = [s for s in signals if s.service in (service, "cluster")] or signals
+            signals = [s for s in signals
+                       if s.service == "cluster" or s.service in (scope or {service})]
 
         timeline = self.timeline_builder.build(
             snapshot, state.get("metrics", []), state.get("logs", []), evidence,
@@ -271,7 +285,7 @@ class InvestigationNodes:
         started = time.perf_counter()
         actions = self.planner.plan(
             state.get("hypotheses", []), state.get("signals", []),
-            state["snapshot"], service=state.get("service"))
+            state["snapshot"])
         return {"actions": actions,
                 **_step(state, "recommend",
                         f"{len(actions)} action(s) proposed, all gated on approval",

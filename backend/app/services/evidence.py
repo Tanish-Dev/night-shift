@@ -19,10 +19,16 @@ from ..models.domain import (
 class EvidenceBuilder:
     """Builds the evidence bundle for one investigation."""
 
-    def __init__(self, service: str | None = None, max_items: int = 40) -> None:
+    def __init__(self, service: str | None = None,
+                 services: set[str] | None = None,
+                 max_items: int = 40) -> None:
         self.service = service
+        self.services = services or ({service} if service else None)
         self.max_items = max_items
         self._items: list[Evidence] = []
+
+    def _includes(self, service: str) -> bool:
+        return self.services is None or service in self.services
 
     # -- accumulation ---------------------------------------------------
     def add(self, evidence: Evidence) -> Evidence:
@@ -43,7 +49,7 @@ class EvidenceBuilder:
     def from_cluster(self, snapshot: ClusterSnapshot) -> list[Evidence]:
         added: list[Evidence] = []
         for pod in snapshot.pods:
-            if self.service and pod.service != self.service:
+            if not self._includes(pod.service):
                 continue
             unhealthy = not pod.ready or pod.status_reason
             oom = any(c.last_termination_reason == "OOMKilled" for c in pod.containers)
@@ -62,7 +68,7 @@ class EvidenceBuilder:
                 data=pod.model_dump(mode="json"))))
 
         for dep in snapshot.deployments:
-            if self.service and dep.name != self.service:
+            if not self._includes(dep.name):
                 continue
             recent = (snapshot.collected_at - dep.last_updated) < timedelta(minutes=60)
             if not dep.healthy:
@@ -117,7 +123,7 @@ class EvidenceBuilder:
         for s in series:
             if s.name not in thresholds or not s.points:
                 continue
-            if self.service and s.service != self.service:
+            if not self._includes(s.service):
                 continue
             absolute, severity, label = thresholds[s.name]
             delta = s.delta_ratio()
@@ -149,7 +155,7 @@ class EvidenceBuilder:
         for entry in logs:
             if entry.level not in ("error", "fatal", "warn"):
                 continue
-            if self.service and entry.service != self.service:
+            if not self._includes(entry.service):
                 continue
             groups.setdefault((entry.service, self._fingerprint(entry.message)), []).append(entry)
 

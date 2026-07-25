@@ -235,6 +235,9 @@ class ActionExecutor:
         self.dry_run = settings.dry_run_actions if dry_run is None else dry_run
 
     def command_for(self, action: RemediationAction) -> str:
+        if (action.namespace == settings.docker_compose_project
+                and action.type == ActionType.RESTART_DEPLOYMENT):
+            return f"docker start {action.target}"
         template = TEMPLATES[action.type]
         try:
             return template.kubectl.format(
@@ -260,6 +263,22 @@ class ActionExecutor:
             return ActionStatus.FAILED, f"execution failed: {exc}"
 
     async def _apply(self, action: RemediationAction) -> str:
+        if action.namespace == settings.docker_compose_project:
+            if action.type != ActionType.RESTART_DEPLOYMENT:
+                raise RuntimeError(
+                    f"{action.type.value} is not supported for Docker Compose")
+            process = await asyncio.create_subprocess_exec(
+                "docker", "start", action.target,
+                stdout=asyncio.subprocess.PIPE,
+                stderr=asyncio.subprocess.PIPE,
+            )
+            stdout, stderr = await process.communicate()
+            if process.returncode:
+                raise RuntimeError(
+                    stderr.decode(errors="replace").strip()
+                    or f"docker start {action.target} failed")
+            return f"started Docker Compose service {action.target}"
+
         from kubernetes import client, config
 
         if settings.kube_in_cluster:

@@ -55,6 +55,17 @@ class TelemetryGateway:
             if await collector.healthy():
                 self.cluster = collector
                 log.info("cluster collector: kubernetes")
+                return
+        except Exception as exc:  # noqa: BLE001 - fallback is intentional
+            log.info("cluster collector: simulated (%s)", exc)
+
+        try:
+            from .docker import DockerComposeClusterCollector
+
+            collector = DockerComposeClusterCollector()
+            if await collector.healthy():
+                self.cluster = collector
+                log.info("cluster collector: docker compose")
         except Exception as exc:  # noqa: BLE001 - fallback is intentional
             log.info("cluster collector: simulated (%s)", exc)
 

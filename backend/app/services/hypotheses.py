@@ -29,6 +29,19 @@ class Rule:
 
 RULES: tuple[Rule, ...] = (
     Rule(
+        key="service-unavailable",
+        title="{service} is unavailable because its container stopped or failed health checks",
+        category="runtime-error",
+        required=(SignalType.DEPENDENCY_FAILURE,),
+        boosters=(SignalType.REPLICA_SHORTFALL, SignalType.ERROR_RATE_SPIKE,
+                  SignalType.LATENCY_SPIKE),
+        base_confidence=0.78,
+        reasoning=("The service has no healthy runtime instance, so callers cannot "
+                   "complete requests that depend on it. This is direct workload "
+                   "state, not an inference from downstream symptoms."),
+        actions=(ActionType.RESTART_DEPLOYMENT,),
+    ),
+    Rule(
         key="memory-leak-regression",
         title="Memory leak introduced by the most recent {service} rollout",
         category="bad-deploy",
@@ -141,7 +154,9 @@ class HypothesisEngine:
                 continue
             matched = [s for t in rule.required + rule.boosters
                        for s in by_type.get(t, [])]
-            subject = service or self._subject(rule, by_type)
+            detected_subject = self._subject(rule, by_type)
+            subject = (detected_subject if detected_subject != "the affected service"
+                       else service or detected_subject)
             confidence = rule.base_confidence
             hits = [b for b in rule.boosters if b in present]
             confidence += self.BOOSTER_WEIGHT * len(hits)

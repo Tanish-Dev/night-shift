@@ -44,6 +44,7 @@ class Settings(BaseSettings):
     # --- Kubernetes ---------------------------------------------------
     kube_context: str | None = None
     kube_in_cluster: bool = False
+    docker_compose_project: str = "otel-demo"
 
     # --- Data source strategy ------------------------------------------
     # auto  -> probe live backends, fall back to the simulator per-source
