@@ -1,5 +1,9 @@
 # SRE Copilot
 
+> **New here / demoing to judges?** Read [docs/START_HERE.md](docs/START_HERE.md)
+> first — a no-jargon explainer of what this is, what's mock vs live, and how
+> to demo it. Come back to this file for the technical detail.
+
 **Cursor for SRE.** An AI copilot that investigates Kubernetes incidents the way
 a staff engineer does — collect evidence, correlate it, rank root causes by
 confidence, and propose a fix that a human must approve before it runs.
