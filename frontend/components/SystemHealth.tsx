@@ -3,13 +3,13 @@
 import type { HealthOverview, ServiceHealth } from "@/lib/types";
 import { Bar, Empty, HEALTH_STYLE, Panel } from "./ui";
 
-function StatTile({ label, value, hint, tone = "text-[#0d0e12]" }: {
+function StatTile({ label, value, hint, tone = "text-ink" }: {
   label: string; value: string | number; hint?: string; tone?: string;
 }) {
   return (
-    <div className="rounded-lg border border-line bg-raised px-3 py-2">
-      <div className="text-[10px] uppercase tracking-[0.12em] text-muted">{label}</div>
-      <div className={`mt-1 text-lg font-semibold tabular-nums ${tone}`}>{value}</div>
+    <div className="rounded-2xl border border-line bg-raised/60 px-3 py-2.5">
+      <div className="mono uppercase tracking-[0.12em] text-muted">{label}</div>
+      <div className={`mt-1 text-xl font-semibold tabular-nums ${tone}`}>{value}</div>
       {hint && <div className="mono mt-0.5 text-muted">{hint}</div>}
     </div>
   );

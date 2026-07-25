@@ -231,7 +231,7 @@ export default function WarRoom() {
       )}
 
       {view === "investigate" && (
-        <div className="grid min-h-0 flex-1 gap-3 p-3
+        <div className="grid min-h-0 flex-1 gap-4 p-4
                         lg:grid-cols-[340px_minmax(0,1fr)_minmax(0,1.05fr)]">
           <SystemHealth health={health} selected={selectedService}
                         onSelect={(name) => {
@@ -242,7 +242,7 @@ export default function WarRoom() {
           <ChatPanel turns={turns} running={running} level={level}
                      onLevelChange={setLevel} onAsk={ask} liveSteps={liveSteps} />
 
-          <div className="grid min-h-0 grid-rows-[minmax(0,1.3fr)_minmax(0,1fr)] gap-3">
+          <div className="grid min-h-0 grid-rows-[minmax(0,1.3fr)_minmax(0,1fr)] gap-4">
             <Panel
               title={investigation
                 ? `Analysis — ${investigation.service ?? "cluster"}`
@@ -263,20 +263,20 @@ export default function WarRoom() {
             >
               <div className="flex h-full flex-col">
                 <nav className="sticky top-0 z-10 flex shrink-0 gap-0.5 border-b
-                                border-line bg-surface px-2 py-1.5">
-                  {TABS.map((t) => (
-                    <button key={t} onClick={() => setTab(t)}
-                      className={`relative rounded-md px-2.5 py-1 text-[11px] font-medium
-                                  transition
-                                  ${tab === t
-                                    ? "bg-raised text-[#0d0e12]"
-                                    : "text-muted hover:text-[#262a34]"}`}>
-                      {t}
-                      {tabCount[t] > 0 && (
-                        <span className="mono ml-1.5 text-muted">{tabCount[t]}</span>
-                      )}
-                    </button>
-                  ))}
+                                border-line/70 bg-surface px-2.5 py-2">
+                  <div className="flex flex-wrap gap-0.5 rounded-full bg-raised p-1">
+                    {TABS.map((t) => (
+                      <button key={t} onClick={() => setTab(t)}
+                        className={tab === t ? "tab-pill-active" : "tab-pill"}>
+                        {t}
+                        {tabCount[t] > 0 && (
+                          <span className={`mono ml-1.5 ${tab === t ? "text-white/70" : "text-muted"}`}>
+                            {tabCount[t]}
+                          </span>
+                        )}
+                      </button>
+                    ))}
+                  </div>
                 </nav>
 
                 <div className="min-h-0 flex-1 overflow-y-auto">

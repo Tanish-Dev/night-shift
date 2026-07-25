@@ -8,7 +8,7 @@
   html, body {
     @apply bg-base text-[#16181f] antialiased;
     font-weight: 400;
-    letter-spacing: -0.04em;
+    letter-spacing: -0.05em;
     line-height: 1.55;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
@@ -32,27 +32,27 @@
 
 @layer components {
   .panel {
-    @apply rounded-xl border border-line bg-surface;
+    @apply rounded-2xl border border-line bg-surface shadow-[0_1px_2px_rgba(16,20,28,0.04)];
   }
   .panel-header {
-    @apply flex items-center justify-between gap-3 border-b border-line px-4 py-2.5;
+    @apply flex items-center justify-between gap-3 border-b border-line/70 px-4 py-3;
   }
   .panel-title {
     @apply text-[11px] uppercase tracking-[0.14em] text-[#667085];
     font-weight: 500;
   }
   .chip {
-    @apply inline-flex items-center gap-1.5 rounded-md border px-1.5 py-0.5
+    @apply inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5
            text-[10px] font-medium uppercase tracking-wide;
   }
   .btn {
-    @apply inline-flex items-center justify-center gap-1.5 rounded-lg border
+    @apply inline-flex items-center justify-center gap-1.5 rounded-full border
            border-line bg-raised px-3 py-1.5 text-xs font-medium text-[#262a34]
            transition hover:border-[#cdd1db] hover:bg-[#e7e9ee]
            disabled:cursor-not-allowed disabled:opacity-40;
   }
   .btn-primary {
-    @apply border-transparent bg-accent text-white hover:bg-[#1d4ed8];
+    @apply border-transparent bg-ink text-white hover:bg-[#1a1d23];
   }
   .btn-danger {
     @apply border-[#f3c2c4] bg-[#fdecec] text-[#b3261e] hover:bg-[#fbdcdc];
@@ -67,8 +67,16 @@
   .nav-pill-active {
     @apply rounded-full bg-ink px-4 py-2 text-[13px] font-medium text-white;
   }
+  .tab-pill {
+    @apply relative rounded-full px-3 py-1.5 text-[11px] font-medium text-muted
+           transition hover:text-ink;
+  }
+  .tab-pill-active {
+    @apply relative rounded-full bg-ink px-3 py-1.5 text-[11px] font-medium text-white;
+  }
   .stat-card {
-    @apply rounded-2xl border border-line bg-surface p-4;
+    @apply rounded-2xl border border-line bg-surface p-4
+           shadow-[0_1px_2px_rgba(16,20,28,0.04)];
   }
   .insight-card {
     @apply rounded-2xl bg-gradient-to-br from-brand to-brand-deep p-5 text-ink

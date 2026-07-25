@@ -11,7 +11,7 @@ export default {
         line: "#e2e4ea",
         muted: "#667085",
         accent: "#2563eb",
-        ok: "#059669",
+        ok: "#17c454",
         warn: "#b45309",
         crit: "#dc2626",
         ink: "#0d0f12",
