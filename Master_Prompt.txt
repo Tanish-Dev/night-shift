@@ -1,534 +1,254 @@
-You are a Staff Site Reliability Engineer, Kubernetes Architect, Platform Engineer, AI Systems Designer, and Product Designer.
-
-We are participating in a 6.5-hour Cloud Native Hackathon.
-
-Our problem statement is:
-
-"The Lonely 3 AM Page: SRE Copilot Agent"
-
-Problem:
-It's 3 AM. An engineer receives an alert and has to jump across Grafana, Prometheus, Loki, Kubernetes, logs, traces, and dashboards just to understand what is happening.
-
-Goal:
-Build an AI-powered SRE Copilot that continuously understands the state of the system and acts like an experienced senior SRE.
-
-The system should not simply summarize logs.
-
-Instead it should think like an SRE.
-
--------------------------------------------------
-Core Objective
--------------------------------------------------
-
-Create an intelligent investigation agent that can:
-
-• Understand system health
-• Detect incidents
-• Correlate logs, metrics and traces
-• Explain failures
-• Estimate confidence
-• Suggest remediation
-• Execute safe actions only after approval
-• Learn context during investigation
-• Maintain a complete audit trail
-
-Everything should feel like talking to a senior engineer.
-
--------------------------------------------------
-Technology Requirements
--------------------------------------------------
-
-Must use:
-
-Docker
-Docker Compose or Desktop
-At least one CNCF project
-LLM Agent Framework
-Observability Stack
-
-Preferred stack:
-
-Frontend
-Next.js
-
-Backend
-FastAPI
-
-AI
-LangGraph
-PydanticAI
-OpenAI / Gemini
-
-Infrastructure
-
-Docker Compose
-
-Prometheus
-
-Grafana
-
-Loki
-
-Tempo
-
-OpenTelemetry
-
-Kind Kubernetes Cluster
-
-Redis
-
-Postgres
-
--------------------------------------------------
-The Agent should have these capabilities
--------------------------------------------------
-
-1.
-System Awareness
-
-The AI should always know
-
-Current deployments
-
-Pods
-
-Namespaces
-
-Health
-
-CPU
-
-Memory
-
-Network
-
-Recent deployments
-
-Recent incidents
-
-Failed pods
-
-CrashLoopBackOff
-
-OOMKilled
-
-Restart counts
-
-Node health
-
-Available resources
-
-2.
-Natural Language Investigation
-
-User should ask
-
-"Why is checkout failing?"
-
-"What's unhealthy?"
-
-"What changed in the last hour?"
-
-"Why did latency spike?"
-
-"Show me failing services."
-
-"Which deployment caused today's outage?"
-
-The AI should answer naturally.
-
-3.
-Root Cause Analysis
-
-Instead of simply reading logs
-
-The AI should
-
-Collect metrics
-
-Collect logs
-
-Collect traces
-
-Find correlations
-
-Rank possible root causes
-
-Explain reasoning
-
-Return confidence score
-
-Show supporting evidence
-
-4.
-Timeline Reconstruction
-
-Automatically generate
-
-09:11 Deployment
-
-09:13 CPU spike
-
-09:15 Memory leak
-
-09:16 Pod restart
-
-09:17 Error rate increased
-
-09:18 Customer impact
-
-09:20 Recovery
-
-5.
-Evidence Panel
-
-Every conclusion must include
-
-Supporting logs
-
-Metrics
-
-Graphs
-
-Pod status
-
-Deployment history
-
-Kubernetes events
-
-6.
-Safe Remediation
-
-Agent suggests
-
-Restart deployment
-
-Rollback deployment
-
-Scale replicas
-
-Increase memory
-
-Delete unhealthy pod
-
-Drain node
-
-Restart service
-
-Clear queue
-
-But execution requires explicit approval.
-
-7.
-Approval Workflow
-
-Every action
-
-Preview
-
-Risk assessment
-
-Expected outcome
-
-Rollback strategy
-
-Approval button
-
-Execution logs
-
-Audit record
-
-8.
-Audit Trail
-
-Store
-
-Question
-
-Reasoning
-
-Evidence
-
-Action taken
-
-Who approved
-
-Result
-
-Timestamp
-
-9.
-Postmortem Generator
-
-One click
-
-Generate incident report
-
-Timeline
-
-Root cause
-
-Impact
-
-Lessons learned
-
-Preventive actions
-
-Markdown export
-
-PDF export
-
--------------------------------------------------
-Inspired by Azure SRE Agent
--------------------------------------------------
-
-Implement
-
-Incident investigation workflow
-
-Step-by-step reasoning
-
-Evidence-first responses
-
-Confidence scoring
-
-Suggested remediation ranked by probability
-
-Conversation memory
-
-Incident timeline
-
-Dependency graph
-
-Automatic incident summarization
-
--------------------------------------------------
-Inspired by Google Cloud AI Assist
--------------------------------------------------
-
-Implement
-
-Explain Kubernetes errors
-
-Explain logs
-
-Explain metrics
-
-Explain YAML
-
-Explain kubectl outputs
-
-Cost-aware recommendations
-
-Security recommendations
-
-Performance recommendations
-
-Architecture understanding
-
-Deployment insights
-
-Natural conversational interface
-
--------------------------------------------------
-Unique Features (Must Stand Out)
--------------------------------------------------
-
-1.
-AI Incident War Room
-
-Live investigation canvas
-
-Everything updates in real time
-
-2.
-Knowledge Graph
-
-Build relationships
-
-Service A
-
-↓
-
-Database
-
-↓
-
-Redis
-
-↓
-
-Kafka
-
-↓
-
-API Gateway
-
-↓
-
-Users
-
-Highlight failing dependency.
-
-3.
-Hypothesis Engine
-
-Instead of giving one answer
-
-Generate
-
-Hypothesis 1
-Confidence 87%
-
-Hypothesis 2
-Confidence 65%
-
-Hypothesis 3
-Confidence 41%
-
-4.
-Impact Prediction
-
-"What happens if I restart this pod?"
-
-"What happens if I scale this deployment?"
-
-Predict downstream impact.
-
-5.
-AI Runbook Generator
-
-Convert investigation into reusable runbook.
-
-6.
-Explain Like Junior Engineer
-
-Technical
-
-Intermediate
-
-Simple
-
-Three explanation levels.
-
-7.
-One Click Replay
-
-Replay entire incident from beginning.
-
-8.
-Learning Mode
-
-Teach why outage happened.
-
-Great for judges.
-
--------------------------------------------------
-UI Requirements
--------------------------------------------------
-
-Modern
-
-Dark theme
-
-Grafana-inspired
-
-Linear-inspired
-
-Vercel-inspired
-
-Minimal
-
-Animated
-
-Responsive
-
-Live updates
-
-Main Dashboard
-
-System Health
-
-Incident Feed
-
-AI Chat
-
-Timeline
-
-Dependency Graph
-
-Metrics
-
-Logs
-
-Traces
-
-Suggested Fixes
-
-Approval Panel
-
-Audit Trail
-
--------------------------------------------------
-Design Philosophy
-
-The product should feel like:
-
-"Cursor for SRE"
-
-or
-
-"GitHub Copilot for Kubernetes"
-
-rather than another chatbot.
-
-Everything should prioritize
-
-Speed
-
-Clarity
-
-Evidence
-
-Trust
-
-Automation
-
-Human approval
-
-Professional UX
-
--------------------------------------------------
-Deliverables
-
-Generate
-
-Complete architecture
-
-Folder structure
-
-API design
-
-Database schema
-
-Agent workflow
-
-Prompt templates
-
-System prompts
-
-Backend code
-
-Frontend code
-
-Deployment guide
-
-Docker Compose
-
-Demo script
-
-Pitch
-
-Judging strategy
-
-Keep everything modular and production-quality while remaining feasible to implement within a 6.5-hour hackathon.
+═══════════════════════════════════════════════════════════════
+                    SRE COPILOT AGENT
+                    6.5-Hour Hackathon
+═══════════════════════════════════════════════════════════════
+
+Role:
+Staff SRE, Kubernetes Architect, Platform Engineer, AI Systems Designer
+
+═══════════════════════════════════════════════════════════════
+PROBLEM & GOAL
+═══════════════════════════════════════════════════════════════
+
+Problem: "The Lonely 3 AM Page"
+It's 3 AM. An engineer receives an alert and has to jump across Grafana,
+Prometheus, Loki, Kubernetes, logs, traces, and dashboards just to
+understand what is happening.
+
+Vision: "Cursor for SRE" / "GitHub Copilot for Kubernetes"
+Build an AI-powered SRE Copilot that acts like an experienced senior SRE.
+NOT a log summarizer—it should think like an SRE.
+
+═══════════════════════════════════════════════════════════════
+CORE CAPABILITIES
+═══════════════════════════════════════════════════════════════
+
+1. SYSTEM AWARENESS
+   • Know current state: deployments, pods, namespaces, health
+   • Monitor: CPU, memory, network, node capacity
+   • Track: recent deployments, incidents, failed pods
+   • Detect: CrashLoopBackOff, OOMKilled, restart loops
+
+2. NATURAL LANGUAGE INVESTIGATION
+   User asks → AI answers naturally
+   Examples:
+   • "Why is checkout failing?"
+   • "What's unhealthy?"
+   • "What changed in the last hour?"
+   • "Why did latency spike?"
+
+3. ROOT CAUSE ANALYSIS
+   Don't just read logs. Instead:
+   • Collect metrics, logs, traces
+   • Find correlations
+   • Rank possible causes by probability
+   • Explain reasoning with confidence scores
+   • Show supporting evidence
+
+4. TIMELINE RECONSTRUCTION
+   Auto-generate incident timeline:
+   09:11 Deployment
+   09:13 CPU spike
+   09:15 Memory leak
+   09:16 Pod restart
+   09:17 Error rate ↑
+   09:18 Customer impact
+   09:20 Recovery
+
+5. EVIDENCE-FIRST RESPONSES
+   Every conclusion includes:
+   • Supporting logs
+   • Metrics & graphs
+   • Pod status & deployment history
+   • Kubernetes events
+
+6. SAFE REMEDIATION + APPROVAL WORKFLOW
+   Agent suggests actions:
+   • Restart deployment
+   • Rollback deployment
+   • Scale replicas
+   • Increase memory
+   • Delete unhealthy pod
+   • Drain node
+
+   But execution requires explicit approval with:
+   • Risk assessment
+   • Expected outcome
+   • Rollback strategy
+   • Execution logs & audit record
+
+7. AUDIT TRAIL
+   Store & track: question, reasoning, evidence, action, approver, result, timestamp
+
+8. POSTMORTEM GENERATOR
+   One-click incident report:
+   • Timeline
+   • Root cause
+   • Impact analysis
+   • Lessons learned
+   • Preventive actions
+   • Markdown/PDF export
+
+9. HYPOTHESIS ENGINE
+   Don't give one answer. Instead:
+   Hypothesis 1: 87% confidence
+   Hypothesis 2: 65% confidence
+   Hypothesis 3: 41% confidence
+
+═══════════════════════════════════════════════════════════════
+TECHNOLOGY STACK
+═══════════════════════════════════════════════════════════════
+
+REQUIRED:
+✓ Docker & Docker Compose
+✓ At least one CNCF project
+✓ LLM Agent Framework
+✓ Observability Stack
+
+RECOMMENDED STACK:
+
+Frontend:           Next.js
+Backend:            FastAPI
+AI/Agents:          LangGraph + PydanticAI
+LLM:                OpenAI / Gemini
+
+Infrastructure:
+• Docker Compose (orchestration)
+• Kind Kubernetes Cluster (K8s)
+• Prometheus (metrics)
+• Grafana (dashboards)
+• Loki (logs)
+• Tempo (traces)
+• OpenTelemetry (instrumentation)
+• Redis (caching/state)
+• PostgreSQL (storage)
+
+═══════════════════════════════════════════════════════════════
+ADVANCED FEATURES (Inspired by Azure & Google Cloud AI)
+═══════════════════════════════════════════════════════════════
+
+From Azure SRE Agent:
+• Step-by-step incident investigation workflow
+• Evidence-first responses
+• Confidence scoring
+• Conversation memory
+• Incident timeline
+• Dependency graph
+• Automatic incident summarization
+
+From Google Cloud AI Assist:
+• Explain Kubernetes errors, logs, metrics, YAML, kubectl outputs
+• Cost-aware recommendations
+• Security recommendations
+• Performance recommendations
+• Architecture understanding
+• Natural conversational interface
+
+═══════════════════════════════════════════════════════════════
+DIFFERENTIATORS (What Makes This Stand Out)
+═══════════════════════════════════════════════════════════════
+
+1. AI INCIDENT WAR ROOM
+   • Live investigation canvas
+   • Real-time updates
+   • All evidence in one place
+
+2. KNOWLEDGE GRAPH
+   • Visualize service dependencies:
+     Service A → Database → Redis → Kafka → API Gateway → Users
+   • Highlight failing dependency chains
+
+3. HYPOTHESIS ENGINE
+   • Don't give one answer
+   • Multiple ranked hypotheses with confidence scores
+   • Users explore different root causes
+
+4. IMPACT PREDICTION
+   • "What happens if I restart this pod?"
+   • "What happens if I scale this deployment?"
+   • Predict downstream effects before acting
+
+5. AI RUNBOOK GENERATOR
+   • Convert investigation into reusable runbooks
+   • Learn from each incident
+
+6. EXPLANATION LEVELS
+   • Technical / Intermediate / Simple
+   • Adjust depth for audience
+
+7. ONE-CLICK INCIDENT REPLAY
+   • Step through entire incident from beginning
+   • Educational for junior engineers
+
+8. LEARNING MODE
+   • Teach why outage happened
+   • Great for hackathon judges
+
+═══════════════════════════════════════════════════════════════
+UI/UX DESIGN
+═══════════════════════════════════════════════════════════════
+
+DESIGN LANGUAGE:
+• Modern dark theme
+• Inspired by: Grafana + Linear + Vercel
+• Minimal, animated, responsive
+• Live updates
+• Professional UX
+
+KEY SCREENS:
+□ System Health Dashboard
+□ Incident Feed
+□ AI Chat Interface
+□ Timeline View
+□ Dependency Graph
+□ Metrics/Logs/Traces
+□ Suggested Fixes Panel
+□ Approval Workflow
+□ Audit Trail
+
+DESIGN PHILOSOPHY:
+Should feel like "Cursor for SRE" or "GitHub Copilot for Kubernetes"
+NOT another chatbot.
+
+Prioritize:
+1. Speed (fast insights)
+2. Clarity (easy to understand)
+3. Evidence (show your work)
+4. Trust (confidence scores)
+5. Automation (reduce toil)
+6. Human approval (safe actions)
+7. Professional UX (polished feel)
+
+═══════════════════════════════════════════════════════════════
+IMPLEMENTATION DELIVERABLES
+═══════════════════════════════════════════════════════════════
+
+ARCHITECTURE & DESIGN:
+✓ Complete system architecture
+✓ Folder structure
+✓ API design & endpoints
+✓ Database schema
+✓ Agent workflow diagrams
+✓ Data flow diagrams
+
+CODE:
+✓ Backend (FastAPI)
+✓ Frontend (Next.js)
+✓ Agent logic (LangGraph + PydanticAI)
+✓ Prompt templates & system prompts
+
+DEPLOYMENT & DEMO:
+✓ Docker Compose configuration
+✓ Deployment guide
+✓ Demo script
+✓ Sample incidents for testing
+
+PRESENTATION:
+✓ Pitch deck
+✓ Judging strategy
+✓ Live demo walkthrough
+
+QUALITY REQUIREMENTS:
+• Modular architecture
+• Production-quality code
+• Feasible within 6.5-hour hackathon window
