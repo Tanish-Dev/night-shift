@@ -9,7 +9,7 @@ export default {
         surface: "#0e1015",
         raised: "#14171e",
         line: "#20242e",
-        muted: "#8b93a5",
+        muted: "#9aa2b5",
         accent: "#5b8cff",
         ok: "#2fbf71",
         warn: "#e5a03c",

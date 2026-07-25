@@ -4,8 +4,25 @@
 
 :root { color-scheme: dark; }
 
-html, body {
-  @apply bg-base text-[#e6e9f0] antialiased;
+@layer base {
+  html, body {
+    @apply bg-base text-[#eceef3] antialiased;
+    font-weight: 400;
+    letter-spacing: -0.04em;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    font-feature-settings: "cv11", "ss01", "case";
+  }
+
+  /* True headings and the panel/section labels that stand in for them get
+     the heavier weight and open tracking; everything else (body copy,
+     buttons, chips, form controls) stays at body weight/tracking so
+     multi-word UI labels like "Approve & run" don't read as spaced-out. */
+  h1, h2, h3, h4, h5, h6 {
+    font-weight: 500;
+    letter-spacing: 0.05em;
+  }
 }
 
 ::-webkit-scrollbar { width: 9px; height: 9px; }
@@ -21,7 +38,8 @@ html, body {
     @apply flex items-center justify-between gap-3 border-b border-line px-4 py-2.5;
   }
   .panel-title {
-    @apply text-[11px] font-semibold uppercase tracking-[0.14em] text-muted;
+    @apply text-[11px] uppercase tracking-[0.14em] text-[#a6adbd];
+    font-weight: 500;
   }
   .chip {
     @apply inline-flex items-center gap-1.5 rounded-md border px-1.5 py-0.5
@@ -29,15 +47,17 @@ html, body {
   }
   .btn {
     @apply inline-flex items-center justify-center gap-1.5 rounded-lg border
-           border-line bg-raised px-3 py-1.5 text-xs font-medium text-[#dfe3ec]
-           transition hover:border-[#333a49] hover:bg-[#1b1f28]
+           border-line bg-raised px-3 py-1.5 text-xs font-medium text-[#e6e9f0]
+           transition hover:border-[#3a4150] hover:bg-[#1b1f28]
            disabled:cursor-not-allowed disabled:opacity-40;
   }
   .btn-primary {
     @apply border-transparent bg-accent text-white hover:bg-[#4a7bf0];
   }
   .btn-danger {
-    @apply border-[#4a2226] bg-[#25161a] text-[#ff8b8f] hover:bg-[#2e1a1f];
+    @apply border-[#4a2226] bg-[#25161a] text-[#ff9da1] hover:bg-[#2e1a1f];
   }
-  .mono { @apply font-mono text-[11px] leading-relaxed; }
+  .mono {
+    @apply font-mono text-[11px] leading-relaxed tracking-normal;
+  }
 }
