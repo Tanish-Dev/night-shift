@@ -21,17 +21,19 @@ class ServiceSpec:
 TOPOLOGY: dict[str, ServiceSpec] = {
     s.name: s
     for s in [
+        # ── Original shop services ──────────────────────────────────────
         ServiceSpec("api-gateway", tier="edge", replicas=2, image="shop/api-gateway:1.4.0",
                     memory_limit_mi=256, depends_on=("frontend",)),
         ServiceSpec("frontend", tier="edge", replicas=3, image="shop/frontend:2.8.1",
                     memory_limit_mi=384, depends_on=("checkout", "cart", "catalog")),
         ServiceSpec("checkout", tier="app", replicas=4, image="shop/checkout:3.2.0",
-                    memory_limit_mi=512, depends_on=("payments", "cart", "postgres")),
+                    memory_limit_mi=512, depends_on=("payment", "cart", "postgres")),
         ServiceSpec("cart", tier="app", replicas=3, image="shop/cart:1.9.2",
                     memory_limit_mi=384, depends_on=("redis",)),
         ServiceSpec("catalog", tier="app", replicas=2, image="shop/catalog:2.1.0",
                     memory_limit_mi=384, depends_on=("postgres",)),
-        ServiceSpec("payments", tier="app", replicas=3, image="shop/payments:4.0.3",
+        # renamed from "payments" → "payment" to match OTel demo OTEL_SERVICE_NAME
+        ServiceSpec("payment", tier="app", replicas=3, image="shop/payment:4.0.3",
                     memory_limit_mi=512, depends_on=("postgres", "kafka")),
         ServiceSpec("postgres", tier="data", kind="database", replicas=1,
                     image="postgres:16.2", memory_limit_mi=2048, cpu_limit_m=2000),
@@ -39,8 +41,40 @@ TOPOLOGY: dict[str, ServiceSpec] = {
                     image="redis:7.2", memory_limit_mi=512),
         ServiceSpec("kafka", tier="data", kind="broker", replicas=1,
                     image="bitnami/kafka:3.7", memory_limit_mi=1536, cpu_limit_m=1000),
+
+        # ── OTel Astronomy Shop services ────────────────────────────────
+        ServiceSpec("product-catalog", tier="app", replicas=1,
+                    image="otel-demo:product-catalog", memory_limit_mi=256,
+                    depends_on=("postgres",)),
+        ServiceSpec("shipping", tier="app", replicas=1,
+                    image="otel-demo:shipping", memory_limit_mi=512,
+                    depends_on=("quote",)),
+        ServiceSpec("quote", tier="app", replicas=1,
+                    image="otel-demo:quote", memory_limit_mi=256),
+        ServiceSpec("recommendation", tier="app", replicas=1,
+                    image="otel-demo:recommendation", memory_limit_mi=500,
+                    depends_on=("product-catalog",)),
+        ServiceSpec("currency", tier="app", replicas=1,
+                    image="otel-demo:currency", memory_limit_mi=256),
+        ServiceSpec("email", tier="app", replicas=1,
+                    image="otel-demo:email", memory_limit_mi=256),
+        ServiceSpec("ad", tier="app", replicas=1,
+                    image="otel-demo:ad", memory_limit_mi=300,
+                    depends_on=("kafka",)),
+        ServiceSpec("fraud-detection", tier="app", replicas=1,
+                    image="otel-demo:fraud-detection", memory_limit_mi=512,
+                    depends_on=("kafka",)),
+        ServiceSpec("image-provider", tier="edge", replicas=1,
+                    image="otel-demo:image-provider", memory_limit_mi=256),
+        ServiceSpec("frontend-proxy", tier="edge", replicas=1,
+                    image="otel-demo:frontend-proxy", memory_limit_mi=256,
+                    depends_on=("frontend",)),
+        ServiceSpec("load-generator", tier="app", replicas=1,
+                    image="otel-demo:load-generator", memory_limit_mi=512,
+                    depends_on=("frontend-proxy",)),
     ]
 }
+
 
 NAMESPACES = sorted({s.namespace for s in TOPOLOGY.values()} | {"default", "monitoring"})
 

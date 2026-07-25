@@ -177,19 +177,39 @@ class KubernetesClusterCollector(ClusterCollector):
 class PrometheusMetricsCollector(MetricsCollector):
     source = "prometheus"
 
-    QUERIES = {
+    # Kubernetes kubelet/cAdvisor metrics (pods in k8s)
+    K8S_QUERIES = {
         "container_memory_working_set_mi":
-            'sum by (app) (container_memory_working_set_bytes{{container!=""}}) / 1024 / 1024',
+            'sum by (app) (container_memory_working_set_bytes{container!=""}) / 1024 / 1024',
         "container_cpu_usage_millicores":
-            'sum by (app) (rate(container_cpu_usage_seconds_total{{container!=""}}[2m])) * 1000',
+            'sum by (app) (rate(container_cpu_usage_seconds_total{container!=""}[2m])) * 1000',
         "http_request_error_rate":
-            'sum by (app) (rate(http_requests_total{{status=~"5.."}}[2m])) '
-            '/ clamp_min(sum by (app) (rate(http_requests_total[2m])), 0.001)',
+            'sum by (app) (rate(http_requests_total{status=~"5.."}[2m]))'
+            ' / clamp_min(sum by (app) (rate(http_requests_total[2m])), 0.001)',
         "http_request_duration_p95_ms":
-            'histogram_quantile(0.95, sum by (app, le) '
-            '(rate(http_request_duration_seconds_bucket[2m]))) * 1000',
+            'histogram_quantile(0.95, sum by (app, le)'
+            ' (rate(http_request_duration_seconds_bucket[2m]))) * 1000',
         "http_requests_per_second":
             'sum by (app) (rate(http_requests_total[2m]))',
+    }
+
+    # OTel semantic convention metrics (OTel SDK instrumented services)
+    # Label is service_name not app; names follow OTel HTTP semconv.
+    OTEL_QUERIES = {
+        "http_request_error_rate":
+            'sum by (service_name) (rate(http_server_request_duration_seconds_count{http_response_status_code=~"5.."}[2m]))'
+            ' / clamp_min(sum by (service_name) (rate(http_server_request_duration_seconds_count[2m])), 0.001)',
+        "http_request_duration_p95_ms":
+            'histogram_quantile(0.95, sum by (service_name, le)'
+            ' (rate(http_server_request_duration_seconds_bucket[2m]))) * 1000',
+        "http_requests_per_second":
+            'sum by (service_name) (rate(http_server_request_duration_seconds_count[2m]))',
+        "rpc_request_error_rate":
+            'sum by (service_name) (rate(rpc_server_duration_milliseconds_count{rpc_grpc_status_code!="0"}[2m]))'
+            ' / clamp_min(sum by (service_name) (rate(rpc_server_duration_milliseconds_count[2m])), 0.001)',
+        "rpc_request_duration_p95_ms":
+            'histogram_quantile(0.95, sum by (service_name, le)'
+            ' (rate(rpc_server_duration_milliseconds_bucket[2m]))) * 1000',
     }
 
     def __init__(self, base_url: str | None = None) -> None:
@@ -207,12 +227,21 @@ class PrometheusMetricsCollector(MetricsCollector):
                     window: timedelta = timedelta(minutes=60)) -> list[MetricSeries]:
         end = utcnow()
         start = end - window
+        # Try k8s kubelet queries first; fall back to OTel semconv if empty.
+        out = await self._run_queries(self.K8S_QUERIES, start, end, service, "app")
+        if not out:
+            out = await self._run_queries(self.OTEL_QUERIES, start, end, service, "service_name")
+        if not out:
+            raise RuntimeError("prometheus returned no series")
+        return out
+
+    async def _run_queries(self, queries: dict, start: datetime, end: datetime,
+                           service: str | None, label_key: str) -> list[MetricSeries]:
         out: list[MetricSeries] = []
         async with httpx.AsyncClient(timeout=15) as client:
-            for name, template in self.QUERIES.items():
-                expr = template.format()
+            for name, expr in queries.items():
                 if service:
-                    expr = f'{expr} and on(app) (up{{app="{service}"}})'
+                    expr = f'{expr} and on({label_key}) ({{{label_key}="{service}"}})'
                 try:
                     r = await client.get(
                         f"{self.base_url}/api/v1/query_range",
@@ -223,17 +252,17 @@ class PrometheusMetricsCollector(MetricsCollector):
                     continue
                 for result in payload.get("data", {}).get("result", []):
                     labels = result.get("metric", {})
+                    svc = labels.get("app") or labels.get("service_name") or service or ""
+                    values = result.get("values", [])
+                    if not values:
+                        continue
                     out.append(MetricSeries(
-                        name=name, service=labels.get("app", service or ""),
-                        labels=labels,
+                        name=name, service=svc, labels=labels,
                         points=[MetricPoint(
                             timestamp=datetime.fromtimestamp(float(t), tz=timezone.utc),
                             value=float(v))
-                            for t, v in result.get("values", [])]))
-        if not out:
-            raise RuntimeError("prometheus returned no series")
+                            for t, v in values]))
         return out
-
 
 class LokiLogsCollector(LogsCollector):
     source = "loki"
