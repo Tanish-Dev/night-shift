@@ -85,6 +85,10 @@ serious: the UI never bypasses the executor's approval state machine.
 
 ### Fastest path: deterministic, no API key required
 
+Install Docker Desktop and start its engine first. The first build needs network
+access to download images and dependencies; subsequent simulated investigations
+do not need a cluster or LLM API key.
+
 ```bash
 # from the repository root
 cd night-shift
@@ -107,8 +111,8 @@ Open the war room at **[localhost:3000](http://localhost:3000)**.
 | Prometheus | [localhost:9090](http://localhost:9090) |
 
 Ask **“Why is checkout failing?”**, open Hypotheses, then show the Fixes and
-Audit tabs. The simulator makes this path repeatable: no internet, cluster or
-LLM key is required.
+Audit tabs. The simulator makes this path repeatable without a cluster or LLM key after
+the images have been built.
 
 ### Rehearse the entire flow from the terminal
 
@@ -130,7 +134,7 @@ reasoning pipeline is the same in every mode.
 | --- | --- | --- |
 | `simulated` | Deterministic scenario engine | A guaranteed, repeatable judge demo |
 | `auto` | Kubernetes, Docker Compose, Prometheus, Loki and Tempo when reachable; per-source fallback otherwise | Everyday development (default) |
-| `live` | Prefer real infrastructure and observability backends | A live incident investigation |
+| `live` | Probes real infrastructure and observability backends, with simulator fallback in the current collector | Testing live integrations; inspect source provenance |
 
 ### Live Docker target: Astronomy Shop
 
@@ -144,9 +148,10 @@ that project into the same `ClusterSnapshot` used by the Kubernetes collector.
 docker compose -p otel-demo up -d
 
 # in this repository, with the observability stack available
-DATA_SOURCE_MODE=auto \
-  backend/.venv/bin/uvicorn app.main:app --reload --port 8000
+cd backend
+DATA_SOURCE_MODE=auto .venv/bin/uvicorn app.main:app --reload --port 8000
 
+# in a second terminal, from the repository root
 cd frontend && npm run dev
 ```
 
@@ -158,7 +163,8 @@ docker stop payment
 docker start payment
 ```
 
-The response should identify the stopped container, cite the live Docker
+Install the backend and frontend dependencies as described in [Local development](#local-development)
+before starting these processes. The response should identify the stopped container, cite the live Docker
 evidence, and propose a restart behind approval. Stop two services and the
 cluster-wide investigation reports both—not only the last one it saw.
 
@@ -166,7 +172,10 @@ cluster-wide investigation reports both—not only the last one it saw.
 
 ```bash
 ./scripts/setup-cluster.sh
-DATA_SOURCE_MODE=auto backend/.venv/bin/uvicorn app.main:app --reload --port 8000
+cd backend
+DATA_SOURCE_MODE=auto .venv/bin/uvicorn app.main:app --reload --port 8000
+
+# in a second terminal, from the repository root
 ./scripts/chaos.sh oom
 ```
 
@@ -176,7 +185,8 @@ Ask **“Why is checkout failing?”**, then heal the workload:
 ./scripts/chaos.sh heal
 ```
 
-This is a real local Kubernetes path. `kind` runs Kubernetes nodes in Docker;
+Install the backend dependencies as described in [Local development](#local-development)
+before starting the API. This is a real local Kubernetes path. `kind` runs Kubernetes nodes in Docker;
 it is separate from the Docker Compose services that run the copilot itself.
 
 ---
@@ -206,7 +216,10 @@ triage → collect → correlate → hypothesise → recommend → respond
 
 Each telemetry source is queried independently. If Prometheus is unavailable,
 the cluster can still be live while metrics fall back; if the LLM fails, the
-deterministic rule engine still returns a usable investigation.
+deterministic rule engine still returns a usable investigation. The current collector
+also falls back to simulated data in `live` mode when a source is unavailable or
+a read fails. Source information identifies configured collectors, but a failed
+read can still fall back; check backend logs before treating an observation as live.
 
 ### The evidence contract
 
@@ -329,6 +342,21 @@ If port `3000` is already in use, inspect it before killing anything:
 ```bash
 lsof -nP -iTCP:3000 -sTCP:LISTEN
 ```
+
+### Troubleshooting and shutdown
+
+- **A port is already in use:** use `lsof -nP -iTCP:<port> -sTCP:LISTEN`
+  to identify the process. Compose publishes ports including 3000, 8000, 5432,
+  6379 and 9090; stop or reconfigure the conflicting service before retrying.
+- **The API is not ready:** run `docker compose ps` and
+  `docker compose logs backend` from the repository root, then check
+  `http://localhost:8000/health`.
+- **Unexpected simulated data:** inspect the sources in `/health` or the cluster
+  health response and inspect backend logs. Unreachable collectors and failed
+  reads can fall back to the simulator, including in `live` mode; the source
+  label alone does not indicate a per-read fallback.
+- **Stop the Compose stack:** run `docker compose down` from the repository
+  root. The named Postgres volume remains available for a later restart.
 
 ### Optional LLM configuration
 
